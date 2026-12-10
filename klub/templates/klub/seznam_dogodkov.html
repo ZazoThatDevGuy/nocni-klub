@@ -1,0 +1,41 @@
+{% extends "klub/base.html" %}
+
+{% block title %}Program{% endblock %}
+
+{% block content %}
+<section class="uvod">
+  <h1 class="tisk uvod__naslov">Program</h1>
+  <p class="uvod__besedilo">Izberi večer in poglej, katere mize so še proste.</p>
+</section>
+
+{% if dogodki %}
+  <ol class="program">
+    {% for dogodek in dogodki %}
+      <li class="vecer">
+        <a class="vecer__povezava" href="{{ dogodek.get_absolute_url }}">
+          <time class="vecer__datum" datetime="{{ dogodek.zacetek|date:'c' }}">
+            <span class="vecer__dan">{{ dogodek.zacetek|date:"j" }}</span>
+            <span class="vecer__mesec">{{ dogodek.zacetek|date:"b" }}</span>
+          </time>
+          <div class="vecer__vsebina">
+            <p class="vecer__kdaj">{{ dogodek.zacetek|date:"l"|capfirst }} ob {{ dogodek.zacetek|date:"H.i" }}</p>
+            <h2 class="vecer__naslov">{{ dogodek.naslov }}</h2>
+            {% if dogodek.izvajalci.all %}
+              <ul class="postava" aria-label="Izvajalci">
+                {% for izvajalec in dogodek.izvajalci.all %}
+                  <li>{{ izvajalec.ime }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+          <p class="vecer__cena">
+            {% if dogodek.cena_vstopnice %}{{ dogodek.cena_vstopnice }} €{% else %}Brez vstopnine{% endif %}
+          </p>
+        </a>
+      </li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <p class="prazno">Ni prihajajočih dogodkov. Ko osebje objavi nov večer, se prikaže tukaj.</p>
+{% endif %}
+{% endblock %}

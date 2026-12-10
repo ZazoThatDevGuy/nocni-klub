@@ -1,0 +1,543 @@
+/*
+  Slog strani Polnoč.
+  Zgled je dvobarvni riso letak: besedilo je v modrem črnilu, fluorescentno
+  roza pa je samo za okrasje, na primer za zamik tiska in sedeže okoli miz.
+*/
+
+:root {
+  --papir: #f3f2f7;
+  --belo: #ffffff;
+  --crnilo: #2a3a66;      /* besedilo */
+  --modra: #3d5588;       /* riso Federal Blue */
+  --roza: #ff48b0;        /* riso Fluorescent Pink, samo za okrasje */
+  --roza-svetla: #ffe1f1;
+  --napaka: #a1005a;
+
+  --crta: 3px;
+  --zamik: 4px;
+
+  --font-plakat: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-besedilo: "Schibsted Grotesk", system-ui, sans-serif;
+
+  --sirina: 70rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 106.25%; /* 17 px */
+}
+
+body {
+  margin: 0;
+  background: var(--papir);
+  color: var(--crnilo);
+  font-family: var(--font-besedilo);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-color: var(--roza);
+}
+
+:focus-visible {
+  outline: 3px solid var(--roza);
+  outline-offset: 3px;
+}
+
+/* Zamaknjen tisk: modro črnilo z roza odtisom, kot pri riso letaku. */
+.tisk {
+  color: var(--modra);
+  text-shadow: 0.05em 0.045em 0 var(--roza);
+}
+
+.preskoci {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--belo);
+}
+
+.preskoci:focus {
+  left: 1rem;
+}
+
+/* Glava */
+
+.glava {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  max-width: var(--sirina);
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 1rem;
+}
+
+.znak {
+  font-family: var(--font-plakat);
+  font-weight: 800;
+  font-size: 2.6rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.meni {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  font-weight: 600;
+}
+
+.meni a {
+  text-decoration: none;
+}
+
+.meni a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--roza);
+}
+
+.meni__uporabnik {
+  font-weight: 400;
+}
+
+.meni form {
+  display: inline;
+}
+
+/* Vsebina */
+
+.vsebina {
+  max-width: var(--sirina);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.uvod {
+  padding: 2rem 0 2.5rem;
+}
+
+.uvod__naslov {
+  margin: 0;
+  font-family: var(--font-plakat);
+  font-weight: 800;
+  font-size: clamp(4rem, 14vw, 9rem);
+  line-height: 0.85;
+}
+
+.uvod__besedilo {
+  max-width: 34ch;
+  margin: 2.25rem 0 0;
+  font-size: 1.2rem;
+}
+
+.prazno {
+  max-width: 50ch;
+  padding: 1.5rem 0;
+  font-size: 1.1rem;
+}
+
+/* Program */
+
+.program {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--crta) solid var(--modra);
+}
+
+.vecer {
+  border-bottom: var(--crta) solid var(--modra);
+}
+
+.vecer__povezava {
+  display: grid;
+  grid-template-columns: 6rem 1fr auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem 0.75rem;
+  text-decoration: none;
+}
+
+.vecer__povezava:hover {
+  background: var(--roza-svetla);
+}
+
+.vecer__povezava:hover .vecer__naslov {
+  text-decoration: underline;
+  text-decoration-color: var(--roza);
+  text-decoration-thickness: 3px;
+}
+
+.vecer__datum {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-plakat);
+  line-height: 0.85;
+}
+
+.vecer__dan {
+  font-weight: 800;
+  font-size: 4.5rem;
+  color: var(--modra);
+}
+
+.vecer__mesec {
+  font-weight: 600;
+  font-size: 1.4rem;
+  text-transform: lowercase; /* slovenski prevod Djanga vrne »Dec« */
+}
+
+.vecer__kdaj {
+  margin: 0;
+  font-weight: 600;
+}
+
+.vecer__naslov {
+  margin: 0.1rem 0 0.4rem;
+  font-family: var(--font-plakat);
+  font-weight: 800;
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.vecer__cena {
+  margin: 0;
+  font-family: var(--font-plakat);
+  font-weight: 800;
+  font-size: 1.8rem;
+  white-space: nowrap;
+}
+
+/* Postava izvajalcev: imena, ločena z roza poševnico, kot na plakatu. */
+
+.postava {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-plakat);
+  font-weight: 600;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.postava li + li::before {
+  content: "/";
+  margin-right: 0.6rem;
+  color: var(--roza);
+}
+
+.postava--velika {
+  margin: 0.5rem 0 2rem;
+  font-size: clamp(1.7rem, 4.5vw, 2.8rem);
+  line-height: 1.1;
+}
+
+.postava__zanr {
+  font-family: var(--font-besedilo);
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+
+/* Podrobnosti dogodka */
+
+.nazaj {
+  display: inline-block;
+  margin: 1rem 0 2rem;
+  font-weight: 600;
+}
+
+.dogodek__kdaj {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+
+.dogodek__naslov {
+  margin: 0.25rem 0 0.75rem;
+  font-family: var(--font-plakat);
+  font-weight: 800;
+  font-size: clamp(3.5rem, 11vw, 7.5rem);
+  line-height: 0.88;
+}
+
+.dejstva {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3.5rem;
+  margin: 0 0 2rem;
+}
+
+.dejstva dt {
+  font-weight: 600;
+}
+
+.dejstva dd {
+  margin: 0;
+  font-family: var(--font-plakat);
+  font-weight: 800;
+  font-size: 2.2rem;
+  line-height: 1.1;
+}
+
+.dogodek__opis {
+  max-width: 62ch;
+  font-size: 1.1rem;
+}
+
+/* Proste mize kot majhen tloris */
+
+.mize {
+  margin-top: 3.5rem;
+  border-top: var(--crta) solid var(--modra);
+}
+
+.mize__naslov {
+  margin: 1.25rem 0 0;
+  font-family: var(--font-plakat);
+  font-weight: 800;
+  font-size: 2.8rem;
+}
+
+.cona {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.tloris {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.miza {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.miza__krog {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 1.5rem;
+  border-radius: 50%;
+  background: var(--modra);
+  color: var(--belo);
+  box-shadow: var(--zamik) var(--zamik) 0 var(--roza);
+}
+
+.miza__oznaka {
+  font-family: var(--font-plakat);
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.sedez {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin: -0.35rem 0 0 -0.35rem;
+  border-radius: 50%;
+  background: var(--roza);
+  transform: rotate(calc(360deg / var(--n) * var(--i))) translateY(-3.65rem);
+}
+
+.miza__podatki {
+  font-size: 0.95rem;
+}
+
+/* Gumbi in obrazci */
+
+.gumb {
+  display: inline-block;
+  padding: 0.7rem 1.3rem;
+  border: 0;
+  background: var(--modra);
+  color: var(--belo);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--zamik) var(--zamik) 0 var(--roza);
+}
+
+.gumb:hover {
+  background: var(--crnilo);
+}
+
+.gumb:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--roza);
+}
+
+.gumb--tih {
+  background: transparent;
+  color: var(--crnilo);
+  box-shadow: none;
+  padding: 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.gumb--tih:hover {
+  background: transparent;
+  text-decoration-color: var(--roza);
+}
+
+.obrazec {
+  max-width: 26rem;
+  padding: 1rem 0 2rem;
+}
+
+.obrazec__naslov {
+  margin: 1rem 0 1.5rem;
+  font-family: var(--font-plakat);
+  font-weight: 800;
+  font-size: clamp(3rem, 9vw, 5rem);
+  line-height: 0.9;
+}
+
+.obrazec p {
+  margin: 0 0 1.25rem;
+}
+
+.obrazec label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+.obrazec input,
+.obrazec select,
+.obrazec textarea {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 2px solid var(--modra);
+  border-radius: 0;
+  background: var(--belo);
+  color: var(--crnilo);
+  font: inherit;
+}
+
+.obrazec .helptext,
+.obrazec .helptext ul {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.obrazec .helptext ul {
+  padding-left: 1.2rem;
+}
+
+.errorlist {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  color: var(--napaka);
+  font-weight: 600;
+}
+
+.obrazec__dodatno {
+  margin-top: 1.5rem;
+}
+
+/* Sporočila */
+
+.sporocila {
+  max-width: var(--sirina);
+  margin: 0 auto 1rem;
+  padding: 0 1.5rem;
+  list-style: none;
+}
+
+.sporocilo {
+  padding: 0.9rem 1.1rem;
+  border-left: 6px solid var(--roza);
+  background: var(--belo);
+  font-weight: 600;
+}
+
+.sporocilo--error {
+  border-left-color: var(--napaka);
+  color: var(--napaka);
+}
+
+/* Noga */
+
+.noga {
+  max-width: var(--sirina);
+  margin: 5rem auto 0;
+  padding: 0 1.5rem;
+  font-size: 0.9rem;
+}
+
+.noga p {
+  margin: 0;
+  padding: 1.5rem 0;
+  border-top: var(--crta) solid var(--modra);
+}
+
+/* Ozek zaslon */
+
+@media (max-width: 40rem) {
+  .vecer__povezava {
+    grid-template-columns: 4rem 1fr;
+    gap: 0.5rem 1rem;
+    padding: 1.25rem 0.25rem;
+  }
+
+  .vecer__dan {
+    font-size: 3.4rem;
+  }
+
+  .vecer__naslov {
+    font-size: 2rem;
+  }
+
+  .vecer__cena {
+    grid-column: 2;
+    font-size: 1.5rem;
+  }
+
+  .znak {
+    font-size: 2.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gumb:active {
+    transform: none;
+  }
+}

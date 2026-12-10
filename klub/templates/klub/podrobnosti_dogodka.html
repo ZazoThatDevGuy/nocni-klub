@@ -1,0 +1,70 @@
+{% extends "klub/base.html" %}
+
+{% block title %}{{ dogodek.naslov }}{% endblock %}
+
+{% block content %}
+<article class="dogodek">
+  <a class="nazaj" href="{% url 'klub:program' %}">Nazaj na program</a>
+
+  <p class="dogodek__kdaj">
+    <time datetime="{{ dogodek.zacetek|date:'c' }}">
+      {{ dogodek.zacetek|date:"l, j. F Y"|capfirst }} ob {{ dogodek.zacetek|date:"H.i" }}
+    </time>
+  </p>
+  <h1 class="tisk dogodek__naslov">{{ dogodek.naslov }}</h1>
+
+  {% with izvajalci=dogodek.izvajalci.all %}
+    {% if izvajalci %}
+      <ul class="postava postava--velika" aria-label="Izvajalci">
+        {% for izvajalec in izvajalci %}
+          <li>{{ izvajalec.ime }}{% if izvajalec.zanr %} <span class="postava__zanr">{{ izvajalec.zanr }}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <dl class="dejstva">
+    <div>
+      <dt>Vstopnina</dt>
+      <dd>{% if dogodek.cena_vstopnice %}{{ dogodek.cena_vstopnice }} €{% else %}Brez vstopnine{% endif %}</dd>
+    </div>
+    <div>
+      <dt>Kapaciteta</dt>
+      <dd>{{ dogodek.kapaciteta }} oseb</dd>
+    </div>
+  </dl>
+
+  {% if dogodek.opis %}
+    <div class="dogodek__opis">{{ dogodek.opis|linebreaks }}</div>
+  {% endif %}
+</article>
+
+<section class="mize" aria-labelledby="mize-naslov">
+  <h2 id="mize-naslov" class="mize__naslov">Proste mize</h2>
+
+  {% if dogodek.je_mimo %}
+    <p class="prazno">Ta večer je že mimo, zato mize niso več na voljo.</p>
+  {% elif cone %}
+    {% for ime_cone, mize in cone %}
+      <h3 class="cona">{{ ime_cone }}</h3>
+      <ul class="tloris">
+        {% for miza in mize %}
+          <li class="miza">
+            <span class="miza__krog" style="--n: {{ miza.stevilo_sedezev }}">
+              {% for sedez in miza.sedezi %}<span class="sedez" style="--i: {{ sedez }}" aria-hidden="true"></span>{% endfor %}
+              <span class="miza__oznaka">{{ miza.oznaka }}</span>
+            </span>
+            <span class="miza__podatki">
+              do {{ miza.stevilo_sedezev }} oseb<br>
+              {% if miza.minimalna_poraba %}min. poraba {{ miza.minimalna_poraba }} €{% else %}brez minimalne porabe{% endif %}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+    {# Z3 (#5): sem pride gumb »Rezerviraj mizo« za prijavljene uporabnike. #}
+  {% else %}
+    <p class="prazno">Za ta večer so vse mize že rezervirane. Vstop brez rezervacije je mogoč do zapolnitve kapacitete.</p>
+  {% endif %}
+</section>
+{% endblock %}
