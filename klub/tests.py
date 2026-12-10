@@ -110,3 +110,110 @@ class RezervacijaMizeTest(PodatkiZaTeste):
         odgovor = self.client.get(self.dogodek.get_absolute_url())
         self.assertContains(odgovor, reverse('klub:rezerviraj', args=[self.dogodek.pk]))
         self.assertContains(odgovor, 'Rezerviraj mizo')
+
+    def test_po_rezervaciji_gost_pride_na_moje_rezervacije(self):
+        self.client.force_login(self.gost)
+        odgovor = self.rezerviraj()
+        self.assertRedirects(odgovor, reverse('klub:moje_rezervacije'))
+
+
+class MojeRezervacijeTest(PodatkiZaTeste):
+    """Z4 (#6): pregled, urejanje in preklic lastnih rezervacij."""
+
+    def setUp(self):
+        self.rezervacija = Rezervacija.objects.create(
+            uporabnik=self.gost, dogodek=self.dogodek, miza=self.miza, stevilo_gostov=2
+        )
+        self.tuj = User.objects.create_user('tuj', password='geslo-za-teste-123')
+        self.tuja = Rezervacija.objects.create(
+            uporabnik=self.tuj, dogodek=self.dogodek, miza=self.vip, stevilo_gostov=6
+        )
+        self.client.force_login(self.gost)
+
+    def uredi(self, rezervacija, **podatki):
+        podatki = {'stevilo_gostov': 3, 'opomba': 'Pridemo kasneje', **podatki}
+        return self.client.post(reverse('klub:uredi_rezervacijo', args=[rezervacija.pk]), podatki)
+
+    def preklici(self, rezervacija):
+        return self.client.post(reverse('klub:preklici_rezervacijo', args=[rezervacija.pk]))
+
+    def test_neprijavljen_uporabnik_gre_na_prijavo(self):
+        self.client.logout()
+        url = reverse('klub:moje_rezervacije')
+        self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
+
+    def test_gost_vidi_samo_svoje_rezervacije(self):
+        odgovor = self.client.get(reverse('klub:moje_rezervacije'))
+        self.assertContains(odgovor, self.rezervacija.koda)
+        self.assertNotContains(odgovor, self.tuja.koda)
+
+    def test_v_glavi_je_povezava_moje_rezervacije(self):
+        odgovor = self.client.get(reverse('klub:program'))
+        self.assertContains(odgovor, reverse('klub:moje_rezervacije'))
+
+    def test_gost_spremeni_stevilo_gostov_in_opombo(self):
+        odgovor = self.uredi(self.rezervacija, stevilo_gostov=4, opomba='Pridemo kasneje')
+
+        self.assertRedirects(odgovor, reverse('klub:moje_rezervacije'))
+        self.rezervacija.refresh_from_db()
+        self.assertEqual(self.rezervacija.stevilo_gostov, 4)
+        self.assertEqual(self.rezervacija.opomba, 'Pridemo kasneje')
+        self.assertEqual(self.rezervacija.miza, self.miza)
+
+    def test_pri_urejanju_velja_omejitev_sedezev(self):
+        odgovor = self.uredi(self.rezervacija, stevilo_gostov=5)  # Šank 1 ima 4 sedeže
+
+        self.assertEqual(odgovor.status_code, 200)
+        self.assertIn('stevilo_gostov', odgovor.context['form'].errors)
+        self.rezervacija.refresh_from_db()
+        self.assertEqual(self.rezervacija.stevilo_gostov, 2)
+
+    def test_mize_pri_urejanju_ni_mogoce_zamenjati(self):
+        self.uredi(self.rezervacija, miza=self.vip.pk)
+        self.rezervacija.refresh_from_db()
+        self.assertEqual(self.rezervacija.miza, self.miza)
+
+    def test_preklic_sprosti_mizo(self):
+        odgovor = self.preklici(self.rezervacija)
+
+        self.assertRedirects(odgovor, reverse('klub:moje_rezervacije'))
+        self.rezervacija.refresh_from_db()
+        self.assertEqual(self.rezervacija.status, Rezervacija.Status.PREKLICANA)
+        self.assertIn(self.miza, self.dogodek.proste_mize())
+
+    def test_preklic_ni_mogoc_z_get(self):
+        odgovor = self.client.get(reverse('klub:preklici_rezervacijo', args=[self.rezervacija.pk]))
+        self.assertEqual(odgovor.status_code, 405)
+        self.rezervacija.refresh_from_db()
+        self.assertEqual(self.rezervacija.status, Rezervacija.Status.CAKA)
+
+    def test_tuje_rezervacije_ni_mogoce_urejati_ali_preklicati(self):
+        uredi = self.client.get(reverse('klub:uredi_rezervacijo', args=[self.tuja.pk]))
+        self.assertEqual(uredi.status_code, 404)
+        self.assertEqual(self.uredi(self.tuja).status_code, 404)
+        self.assertEqual(self.preklici(self.tuja).status_code, 404)
+
+        self.tuja.refresh_from_db()
+        self.assertEqual(self.tuja.stevilo_gostov, 6)
+        self.assertEqual(self.tuja.status, Rezervacija.Status.CAKA)
+
+    def test_preklicane_rezervacije_ni_mogoce_urejati(self):
+        self.rezervacija.status = Rezervacija.Status.PREKLICANA
+        self.rezervacija.save()
+
+        odgovor = self.uredi(self.rezervacija)
+
+        self.assertRedirects(odgovor, reverse('klub:moje_rezervacije'))
+        self.rezervacija.refresh_from_db()
+        self.assertEqual(self.rezervacija.stevilo_gostov, 2)
+
+    def test_rezervacije_za_dogodek_ki_je_mimo_ni_mogoce_spreminjati(self):
+        self.dogodek.zacetek = timezone.now() - timedelta(hours=1)
+        self.dogodek.save()
+
+        self.uredi(self.rezervacija)
+        self.preklici(self.rezervacija)
+
+        self.rezervacija.refresh_from_db()
+        self.assertEqual(self.rezervacija.stevilo_gostov, 2)
+        self.assertEqual(self.rezervacija.status, Rezervacija.Status.CAKA)
