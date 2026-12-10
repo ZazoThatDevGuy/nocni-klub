@@ -27,6 +27,99 @@ class PodatkiZaTeste(TestCase):
         return self.client.post(reverse('klub:rezerviraj', args=[dogodek.pk]), podatki)
 
 
+class ProgramTest(PodatkiZaTeste):
+    """Z1 (#3): program dogodkov in stran dogodka."""
+
+    def test_program_kaze_samo_objavljene_prihodnje_dogodke_po_datumu(self):
+        zdaj = timezone.now()
+        Dogodek.objects.create(naslov='Kasneje', zacetek=zdaj + timedelta(days=10))
+        Dogodek.objects.create(naslov='Jutri', zacetek=zdaj + timedelta(days=1))
+        Dogodek.objects.create(naslov='Osnutek', zacetek=zdaj + timedelta(days=2), objavljen=False)
+        Dogodek.objects.create(naslov='Včeraj', zacetek=zdaj - timedelta(days=1))
+
+        odgovor = self.client.get(reverse('klub:program'))
+
+        naslovi = [dogodek.naslov for dogodek in odgovor.context['dogodki']]
+        self.assertEqual(naslovi, ['Jutri', 'Polnočni petek', 'Kasneje'])
+
+    def test_prazen_program_to_jasno_napise(self):
+        Dogodek.objects.all().delete()
+        odgovor = self.client.get(reverse('klub:program'))
+        self.assertContains(odgovor, 'Ni prihajajočih dogodkov')
+
+    def test_neobjavljen_ali_neobstojec_dogodek_vrne_404(self):
+        osnutek = Dogodek.objects.create(
+            naslov='Osnutek', zacetek=timezone.now() + timedelta(days=2), objavljen=False
+        )
+        self.assertEqual(self.client.get(osnutek.get_absolute_url()).status_code, 404)
+        self.assertEqual(self.client.get(reverse('klub:dogodek', args=[9999])).status_code, 404)
+
+    def test_stran_dogodka_kaze_samo_proste_mize(self):
+        Rezervacija.objects.create(uporabnik=self.gost, dogodek=self.dogodek, miza=self.vip)
+
+        odgovor = self.client.get(self.dogodek.get_absolute_url())
+
+        prikazane = [miza for _, mize in odgovor.context['cone'] for miza in mize]
+        self.assertEqual(prikazane, [self.miza])
+
+
+class UporabniskiRacunTest(TestCase):
+    """Z2 (#4): registracija, prijava in odjava."""
+
+    def test_po_registraciji_je_uporabnik_prijavljen(self):
+        odgovor = self.client.post(reverse('klub:registracija'), {
+            'username': 'novi', 'password1': 'Dolgo-geslo-2026', 'password2': 'Dolgo-geslo-2026',
+        }, follow=True)
+        self.assertTrue(odgovor.context['user'].is_authenticated)
+        self.assertContains(odgovor, 'novi')
+
+    def test_gesli_ki_se_ne_ujemata_registracija_zavrne(self):
+        self.client.post(reverse('klub:registracija'), {
+            'username': 'novi', 'password1': 'Dolgo-geslo-2026', 'password2': 'Drugo-geslo-2026',
+        })
+        self.assertFalse(User.objects.filter(username='novi').exists())
+
+    def test_napacno_geslo_uporabnika_ne_prijavi(self):
+        User.objects.create_user('gost', password='Pravo-geslo-2026')
+        odgovor = self.client.post(reverse('login'), {'username': 'gost', 'password': 'napacno'})
+        self.assertEqual(odgovor.status_code, 200)
+        self.assertTrue(odgovor.context['form'].errors)
+        self.assertFalse(odgovor.context['user'].is_authenticated)
+
+    def test_odjava_dela_samo_prek_post(self):
+        self.client.force_login(User.objects.create_user('gost', password='Pravo-geslo-2026'))
+        self.assertEqual(self.client.get(reverse('logout')).status_code, 405)
+        self.client.post(reverse('logout'))
+        self.assertFalse(self.client.get(reverse('klub:program')).context['user'].is_authenticated)
+
+
+class ModeliTest(PodatkiZaTeste):
+    """Z5 (#2): koda za vhod in proste mize."""
+
+    def test_koda_za_vhod_se_ustvari_sama_brez_zamenljivih_znakov(self):
+        kode = {
+            Rezervacija.objects.create(
+                uporabnik=self.gost, dogodek=self.dogodek, miza=self.miza,
+                status=Rezervacija.Status.PREKLICANA,
+            ).koda
+            for _ in range(20)
+        }
+        self.assertEqual(len(kode), 20)
+        for koda in kode:
+            self.assertEqual(len(koda), 6)
+            self.assertFalse(set(koda) & set('0O1I'), koda)
+
+    def test_proste_mize_upostevajo_samo_aktivne_rezervacije(self):
+        rezervacija = Rezervacija.objects.create(
+            uporabnik=self.gost, dogodek=self.dogodek, miza=self.vip
+        )
+        self.assertNotIn(self.vip, self.dogodek.proste_mize())
+
+        rezervacija.status = Rezervacija.Status.ZAVRNJENA
+        rezervacija.save()
+        self.assertIn(self.vip, self.dogodek.proste_mize())
+
+
 class RezervacijaMizeTest(PodatkiZaTeste):
     """Z3 (#5): rezervacija mize."""
 
@@ -111,10 +204,74 @@ class RezervacijaMizeTest(PodatkiZaTeste):
         self.assertContains(odgovor, reverse('klub:rezerviraj', args=[self.dogodek.pk]))
         self.assertContains(odgovor, 'Rezerviraj mizo')
 
+    def test_negativno_stevilo_gostov_pove_pravo_spodnjo_mejo(self):
+        """Napaka #17: obrazec je izpisal, da mora biti vrednost vsaj 0."""
+        self.client.force_login(self.gost)
+        for stevilo in [0, -1]:
+            odgovor = self.rezerviraj(stevilo_gostov=stevilo)
+            self.assertEqual(
+                odgovor.context['form'].errors['stevilo_gostov'],
+                ['Poskrbite, da bo ta vrednost večja ali enaka 1.'],
+            )
+        self.assertFalse(Rezervacija.objects.exists())
+
     def test_po_rezervaciji_gost_pride_na_moje_rezervacije(self):
         self.client.force_login(self.gost)
         odgovor = self.rezerviraj()
         self.assertRedirects(odgovor, reverse('klub:moje_rezervacije'))
+
+
+class AdministracijaRezervacijTest(PodatkiZaTeste):
+    """Napaka #16: pravila za rezervacije veljajo tudi v administraciji."""
+
+    def setUp(self):
+        self.osebje = User.objects.create_superuser('osebje', password='geslo-za-teste-123')
+        self.client.force_login(self.osebje)
+        self.obstojeca = Rezervacija.objects.create(
+            uporabnik=self.gost, dogodek=self.dogodek, miza=self.miza, stevilo_gostov=2
+        )
+
+    def dodaj_v_administraciji(self, **podatki):
+        podatki = {
+            'uporabnik': self.osebje.pk, 'dogodek': self.dogodek.pk, 'miza': self.vip.pk,
+            'stevilo_gostov': 2, 'opomba': '', 'status': Rezervacija.Status.CAKA, **podatki,
+        }
+        return self.client.post(reverse('admin:klub_rezervacija_add'), podatki)
+
+    def test_iste_mize_ni_mogoce_rezervirati_dvakrat(self):
+        odgovor = self.dodaj_v_administraciji(miza=self.miza.pk)
+
+        self.assertEqual(odgovor.status_code, 200)
+        self.assertIn('miza', odgovor.context['adminform'].form.errors)
+        self.assertEqual(Rezervacija.objects.count(), 1)
+
+    def test_preklicana_rezervacija_mize_ne_zasede(self):
+        self.obstojeca.status = Rezervacija.Status.PREKLICANA
+        self.obstojeca.save()
+
+        self.dodaj_v_administraciji(miza=self.miza.pk)
+
+        self.assertEqual(Rezervacija.objects.count(), 2)
+
+    def test_vec_gostov_kot_sedezev_se_ne_shrani(self):
+        odgovor = self.dodaj_v_administraciji(stevilo_gostov=20)  # VIP 1 ima 8 sedežev
+
+        self.assertEqual(odgovor.status_code, 200)
+        self.assertIn('stevilo_gostov', odgovor.context['adminform'].form.errors)
+        self.assertEqual(Rezervacija.objects.count(), 1)
+
+    def test_obstojeco_rezervacijo_se_da_urediti(self):
+        """Rezervacija ne sme sama sebi zasesti mize."""
+        odgovor = self.client.post(
+            reverse('admin:klub_rezervacija_change', args=[self.obstojeca.pk]),
+            {
+                'uporabnik': self.gost.pk, 'dogodek': self.dogodek.pk, 'miza': self.miza.pk,
+                'stevilo_gostov': 4, 'opomba': '', 'status': Rezervacija.Status.POTRJENA,
+            },
+        )
+        self.assertRedirects(odgovor, reverse('admin:klub_rezervacija_changelist'))
+        self.obstojeca.refresh_from_db()
+        self.assertEqual(self.obstojeca.status, Rezervacija.Status.POTRJENA)
 
 
 class MojeRezervacijeTest(PodatkiZaTeste):
