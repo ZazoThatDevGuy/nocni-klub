@@ -11,7 +11,7 @@ class RezervacijaForm(forms.ModelForm):
     """
 
     # Model ima spodaj mejo 0 (PositiveSmallIntegerField), gost pa mora biti vsaj eden (#17).
-    stevilo_gostov = forms.IntegerField(label='Število gostov', min_value=1)
+    stevilo_gostov = forms.IntegerField(label='Število gostov', min_value=1, initial=2)
 
     class Meta:
         model = Rezervacija
