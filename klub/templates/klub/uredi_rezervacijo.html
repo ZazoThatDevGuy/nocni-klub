@@ -1,0 +1,25 @@
+{% extends "klub/base.html" %}
+
+{% block title %}Uredi rezervacijo {{ rezervacija.koda }}{% endblock %}
+
+{% block content %}
+<section class="obrazec">
+  <a class="nazaj" href="{% url 'klub:moje_rezervacije' %}">Nazaj na moje rezervacije</a>
+
+  <h1 class="tisk obrazec__naslov">Uredi rezervacijo</h1>
+  <p class="obrazec__dogodek">
+    <strong>{{ rezervacija.dogodek.naslov }}</strong><br>
+    <time datetime="{{ rezervacija.dogodek.zacetek|date:'c' }}">
+      {{ rezervacija.dogodek.zacetek|date:"l, j. F Y"|capfirst }} ob {{ rezervacija.dogodek.zacetek|date:"H.i" }}
+    </time><br>
+    Koda za vhod: <span class="koda">{{ rezervacija.koda }}</span>
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="gumb">Shrani spremembe</button>
+  </form>
+  <p class="obrazec__dodatno">Mize ni mogoče zamenjati. Če želiš drugo mizo, to rezervacijo prekliči in naredi novo.</p>
+</section>
+{% endblock %}

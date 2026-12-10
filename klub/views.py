@@ -4,9 +4,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from .forms import RezervacijaForm
-from .models import Dogodek, Miza
+from .models import Dogodek, Miza, Rezervacija
 
 
 def seznam_dogodkov(request):
@@ -60,9 +61,72 @@ def nova_rezervacija(request, pk):
             f'Miza {rezervacija.miza.oznaka} je rezervirana. Koda za vhod: {rezervacija.koda}. '
             'Rezervacija čaka na potrditev osebja.',
         )
-        return redirect(dogodek)
+        return redirect('klub:moje_rezervacije')
 
     return render(request, 'klub/nova_rezervacija.html', {'dogodek': dogodek, 'form': form})
+
+
+@login_required
+def moje_rezervacije(request):
+    """Z4: gost vidi samo svoje rezervacije, prihajajoče posebej od preteklih."""
+    rezervacije = Rezervacija.objects.filter(uporabnik=request.user).select_related(
+        'dogodek', 'miza'
+    )
+    zdaj = timezone.now()
+    return render(request, 'klub/moje_rezervacije.html', {
+        'prihajajoce': rezervacije.filter(dogodek__zacetek__gt=zdaj).order_by('dogodek__zacetek'),
+        'pretekle': rezervacije.filter(dogodek__zacetek__lte=zdaj).order_by('-dogodek__zacetek'),
+    })
+
+
+def lastna_rezervacija(request, pk):
+    """Rezervacija prijavljenega uporabnika. Za tujo ali neobstoječo vrne 404."""
+    return get_object_or_404(
+        Rezervacija.objects.select_related('dogodek', 'miza'), pk=pk, uporabnik=request.user
+    )
+
+
+def se_da_spremeniti(request, rezervacija):
+    """Spreminjati se da samo aktivno rezervacijo za dogodek, ki se še ni začel."""
+    if not rezervacija.je_aktivna:
+        messages.error(request, 'Preklicane ali zavrnjene rezervacije ni mogoče spreminjati.')
+        return False
+    if rezervacija.dogodek.je_mimo:
+        messages.error(request, 'Dogodek se je že začel, zato rezervacije ni mogoče spreminjati.')
+        return False
+    return True
+
+
+@login_required
+def uredi_rezervacijo(request, pk):
+    """Z4: gost spremeni število gostov in opombo. Veljajo ista pravila kot pri novi."""
+    rezervacija = lastna_rezervacija(request, pk)
+    if not se_da_spremeniti(request, rezervacija):
+        return redirect('klub:moje_rezervacije')
+
+    form = RezervacijaForm(request.POST or None, instance=rezervacija)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, f'Rezervacija {rezervacija.koda} je posodobljena.')
+        return redirect('klub:moje_rezervacije')
+
+    return render(
+        request, 'klub/uredi_rezervacijo.html', {'rezervacija': rezervacija, 'form': form}
+    )
+
+
+@login_required
+@require_POST
+def preklici_rezervacijo(request, pk):
+    """Z4: preklic samo prek POST. Miza je potem za ta dogodek spet prosta."""
+    rezervacija = lastna_rezervacija(request, pk)
+    if se_da_spremeniti(request, rezervacija):
+        rezervacija.status = Rezervacija.Status.PREKLICANA
+        rezervacija.save(update_fields=['status'])
+        messages.success(
+            request, f'Rezervacija {rezervacija.koda} je preklicana. Miza je spet prosta.'
+        )
+    return redirect('klub:moje_rezervacije')
 
 
 def registracija(request):
