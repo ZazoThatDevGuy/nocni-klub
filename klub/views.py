@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from .forms import RezervacijaForm
 from .models import Dogodek, Miza
 
 
@@ -37,6 +39,30 @@ def podrobnosti_dogodka(request, pk):
     return render(
         request, 'klub/podrobnosti_dogodka.html', {'dogodek': dogodek, 'cone': cone}
     )
+
+
+@login_required
+def nova_rezervacija(request, pk):
+    """Z3: prijavljen gost rezervira prosto mizo za dogodek."""
+    dogodek = get_object_or_404(Dogodek, pk=pk, objavljen=True)
+    if dogodek.je_mimo:
+        messages.error(request, 'Ta dogodek se je že začel, zato rezervacija ni več mogoča.')
+        return redirect(dogodek)
+
+    form = RezervacijaForm(request.POST or None, dogodek=dogodek)
+    if request.method == 'POST' and form.is_valid():
+        rezervacija = form.save(commit=False)
+        rezervacija.uporabnik = request.user
+        rezervacija.dogodek = dogodek
+        rezervacija.save()
+        messages.success(
+            request,
+            f'Miza {rezervacija.miza.oznaka} je rezervirana. Koda za vhod: {rezervacija.koda}. '
+            'Rezervacija čaka na potrditev osebja.',
+        )
+        return redirect(dogodek)
+
+    return render(request, 'klub/nova_rezervacija.html', {'dogodek': dogodek, 'form': form})
 
 
 def registracija(request):

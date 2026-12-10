@@ -1,0 +1,28 @@
+{% extends "klub/base.html" %}
+
+{% block title %}Rezervacija: {{ dogodek.naslov }}{% endblock %}
+
+{% block content %}
+<section class="obrazec">
+  <a class="nazaj" href="{{ dogodek.get_absolute_url }}">Nazaj na dogodek</a>
+
+  <h1 class="tisk obrazec__naslov">Rezervacija mize</h1>
+  <p class="obrazec__dogodek">
+    <strong>{{ dogodek.naslov }}</strong><br>
+    <time datetime="{{ dogodek.zacetek|date:'c' }}">
+      {{ dogodek.zacetek|date:"l, j. F Y"|capfirst }} ob {{ dogodek.zacetek|date:"H.i" }}
+    </time>
+  </p>
+
+  {% if form.fields.miza.queryset.exists %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="gumb">Rezerviraj</button>
+    </form>
+    <p class="obrazec__dodatno">Rezervacija najprej čaka na potrditev osebja. Kodo za vhod dobiš takoj.</p>
+  {% else %}
+    <p class="prazno">Za ta večer so vse mize že rezervirane.</p>
+  {% endif %}
+</section>
+{% endblock %}
