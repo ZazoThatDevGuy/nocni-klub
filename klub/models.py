@@ -1,6 +1,7 @@
 import secrets
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
@@ -143,3 +144,19 @@ class Rezervacija(models.Model):
     @property
     def je_aktivna(self):
         return self.status in self.AKTIVNI_STATUSI
+
+    def clean(self):
+        """Pravila, ki veljajo povsod: v obrazcu za goste in v administraciji (#16)."""
+        napake = {}
+        if self.miza_id and self.stevilo_gostov and self.stevilo_gostov > self.miza.stevilo_sedezev:
+            napake['stevilo_gostov'] = (
+                f'Za mizo {self.miza.oznaka} je največ {self.miza.stevilo_sedezev} gostov.'
+            )
+        if self.miza_id and self.dogodek_id and self.je_aktivna:
+            zasedena = Rezervacija.objects.filter(
+                dogodek_id=self.dogodek_id, miza_id=self.miza_id, status__in=self.AKTIVNI_STATUSI
+            ).exclude(pk=self.pk)
+            if zasedena.exists():
+                napake['miza'] = 'Ta miza za ta večer ni več prosta. Izberi drugo.'
+        if napake:
+            raise ValidationError(napake)
