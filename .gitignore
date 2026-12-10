@@ -1,0 +1,26 @@
+# Virtualno okolje
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Podatkovna baza in skrivnosti
+db.sqlite3
+db.sqlite3-journal
+.env
+
+# Zbrane statične datoteke
+staticfiles/
+
+# Urejevalniki in sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Navodila učitelja in osnutki poročila (niso del kode)
+/*.docx
+~$*.docx
