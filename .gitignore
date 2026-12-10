@@ -24,3 +24,6 @@ Thumbs.db
 # Navodila učitelja in osnutki poročila (niso del kode)
 /*.docx
 ~$*.docx
+
+# Posnetki zaslona orodja Playwright
+.playwright-mcp/
