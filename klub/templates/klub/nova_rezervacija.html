@@ -3,26 +3,54 @@
 {% block title %}Rezervacija: {{ dogodek.naslov }}{% endblock %}
 
 {% block content %}
-<section class="obrazec">
-  <a class="nazaj" href="{{ dogodek.get_absolute_url }}">Nazaj na dogodek</a>
+<section class="dvostolpcno">
+  <div class="dvostolpcno__levo">
+    <a class="nazaj" href="{{ dogodek.get_absolute_url }}">Nazaj na dogodek</a>
 
-  <h1 class="tisk obrazec__naslov">Rezervacija mize</h1>
-  <p class="obrazec__dogodek">
-    <strong>{{ dogodek.naslov }}</strong><br>
-    <time datetime="{{ dogodek.zacetek|date:'c' }}">
-      {{ dogodek.zacetek|date:"l, j. F Y"|capfirst }} ob {{ dogodek.zacetek|date:"H.i" }}
-    </time>
-  </p>
+    <h1 class="stran__naslov">Rezervacija mize</h1>
+    <p class="stran__podnaslov">
+      {{ dogodek.naslov }},
+      <time datetime="{{ dogodek.zacetek|date:'c' }}">{{ dogodek.zacetek|date:"l, j. F"|lower }} ob {{ dogodek.zacetek|date:"H.i" }}</time>
+    </p>
+
+    {% if form.fields.miza.queryset.exists %}
+      <form class="obrazec" method="post" data-predogled="predogled">
+        {% csrf_token %}
+        {% include "klub/_polja.html" %}
+        <button type="submit" class="gumb">Rezerviraj mizo</button>
+      </form>
+      <p class="opomba">Rezervacija najprej čaka na potrditev osebja. Kodo za vhod dobiš takoj.</p>
+
+      <ul id="mize-podatki" hidden>
+        {% for miza in form.fields.miza.queryset %}
+          <li data-pk="{{ miza.pk }}" data-oznaka="{{ miza.oznaka }}" data-sedezi="{{ miza.stevilo_sedezev }}"></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="prazno">Za ta večer so vse mize že rezervirane.</p>
+    {% endif %}
+  </div>
 
   {% if form.fields.miza.queryset.exists %}
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit" class="gumb">Rezerviraj</button>
-    </form>
-    <p class="obrazec__dodatno">Rezervacija najprej čaka na potrditev osebja. Kodo za vhod dobiš takoj.</p>
-  {% else %}
-    <p class="prazno">Za ta večer so vse mize že rezervirane.</p>
+    <aside class="predogled" aria-label="Predogled vstopnice">
+      <div class="vstopnica vstopnica--predogled" id="predogled">
+        <div class="vstopnica__glavno">
+          <p class="vstopnica__kdaj">{{ dogodek.zacetek|date:"l, j. F"|capfirst }} ob {{ dogodek.zacetek|date:"H.i" }}</p>
+          <h3 class="vstopnica__dogodek">{{ dogodek.naslov }}</h3>
+          <dl class="vstopnica__podatki">
+            <div><dt>Miza</dt><dd data-polje="miza">še ni izbrana</dd></div>
+            <div><dt>Gostov</dt><dd data-polje="gostje">2</dd></div>
+            <div class="vstopnica__opomba"><dt>Opomba</dt><dd data-polje="opomba">brez opombe</dd></div>
+          </dl>
+          <div class="predogled__sedezi" aria-hidden="true"></div>
+        </div>
+        <div class="vstopnica__odrezek">
+          <p class="vstopnica__napis">Koda za vhod</p>
+          <p class="koda koda--prazna" aria-hidden="true">{% for i in "123456" %}<span class="koda__znak" style="--k: {{ forloop.counter0 }}"></span>{% endfor %}</p>
+        </div>
+      </div>
+      <p class="predogled__opis">Takšno vstopnico dobiš, ko oddaš rezervacijo. Vsaka luč je en gost.</p>
+    </aside>
   {% endif %}
 </section>
 {% endblock %}

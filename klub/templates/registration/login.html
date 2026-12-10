@@ -3,22 +3,24 @@
 {% block title %}Prijava{% endblock %}
 
 {% block content %}
-<section class="obrazec">
-  <h1 class="tisk obrazec__naslov">Prijava</h1>
+<section class="racun">
+  <h1 class="stran__naslov">Prijava</h1>
 
   {% if next and user.is_authenticated %}
-    <p>Tvoj račun nima dostopa do te strani. Prijavi se z računom, ki ima dostop.</p>
+    <p class="stran__podnaslov">Tvoj račun nima dostopa do te strani. Prijavi se z računom, ki ima dostop.</p>
   {% elif next %}
-    <p>Za nadaljevanje se prijavi.</p>
+    <p class="stran__podnaslov">Za nadaljevanje se prijavi.</p>
+  {% else %}
+    <p class="stran__podnaslov">Prijavi se in poglej svoje rezervacije.</p>
   {% endif %}
 
-  <form method="post" action="{% url 'login' %}">
+  <form class="obrazec" method="post" action="{% url 'login' %}">
     {% csrf_token %}
-    {{ form.as_p }}
+    {% include "klub/_polja.html" %}
     <input type="hidden" name="next" value="{{ next }}">
     <button type="submit" class="gumb">Prijavi se</button>
   </form>
 
-  <p class="obrazec__dodatno">Še nimaš računa? <a href="{% url 'klub:registracija' %}">Ustvari račun</a></p>
+  <p class="opomba">Še nimaš računa? <a href="{% url 'klub:registracija' %}">Ustvari račun</a></p>
 </section>
 {% endblock %}

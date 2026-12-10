@@ -1,0 +1,15 @@
+{% comment %}Polja obrazca v enotnem slogu, z napakami in pomočjo pod vsakim poljem.{% endcomment %}
+{% if form.non_field_errors %}
+  <div class="napake" role="alert">
+    {% for napaka in form.non_field_errors %}<p>{{ napaka }}</p>{% endfor %}
+  </div>
+{% endif %}
+{% for polje in form.hidden_fields %}{{ polje }}{% endfor %}
+{% for polje in form.visible_fields %}
+  <div class="polje{% if polje.errors %} polje--napaka{% endif %}">
+    <label for="{{ polje.id_for_label }}">{{ polje.label }}</label>
+    {{ polje }}
+    {% for napaka in polje.errors %}<p class="polje__napaka">{{ napaka }}</p>{% endfor %}
+    {% if polje.help_text %}<div class="polje__pomoc">{{ polje.help_text|safe }}</div>{% endif %}
+  </div>
+{% endfor %}

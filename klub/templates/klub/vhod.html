@@ -4,48 +4,31 @@
 
 {% block content %}
 <section class="vhod">
-  <h1 class="tisk obrazec__naslov">Vhod</h1>
+  <h1 class="stran__naslov">Vhod</h1>
+  <p class="stran__podnaslov">Vpiši kodo z gostove vstopnice. Male črke niso problem.</p>
 
   <form class="vhod__iskanje" method="get" action="{% url 'klub:vhod' %}">
     <label for="koda">Koda za vhod</label>
     <div class="vhod__vrstica">
-      <input id="koda" name="koda" value="{{ koda }}" maxlength="6" autocomplete="off"
-             autocapitalize="characters" spellcheck="false" autofocus required>
+      <div class="kodno-polje">
+        <input id="koda" name="koda" value="{{ koda }}" maxlength="6" autocomplete="off"
+               autocapitalize="characters" spellcheck="false" autofocus required>
+        <span class="kodno-polje__celice" aria-hidden="true">{% for i in "123456" %}<span class="celica"></span>{% endfor %}</span>
+      </div>
       <button type="submit" class="gumb">Poišči</button>
     </div>
   </form>
 
   {% if rezervacija %}
-    <article class="karta">
-      <p class="karta__koda koda">{{ rezervacija.koda }}</p>
-      <p class="status status--{{ rezervacija.status }}">{{ rezervacija.get_status_display }}</p>
-
-      <dl class="karta__podatki">
-        <div><dt>Gost</dt><dd>{{ rezervacija.uporabnik.username }}</dd></div>
-        <div>
-          <dt>Dogodek</dt>
-          <dd>
-            {{ rezervacija.dogodek.naslov }}<br>
-            {{ rezervacija.dogodek.zacetek|date:"l, j. F Y"|capfirst }} ob {{ rezervacija.dogodek.zacetek|date:"H.i" }}
-          </dd>
-        </div>
-        <div><dt>Miza</dt><dd>{{ rezervacija.miza.oznaka }}</dd></div>
-        <div><dt>Gostov</dt><dd>{{ rezervacija.stevilo_gostov }}</dd></div>
-        {% if rezervacija.opomba %}
-          <div><dt>Opomba</dt><dd>{{ rezervacija.opomba }}</dd></div>
-        {% endif %}
-      </dl>
-
-      {% if rezervacija.prihod %}
-        <p class="karta__prihod">Prihod ob {{ rezervacija.prihod|date:"H.i" }}</p>
-      {% endif %}
+    <div class="vhod__rezultat">
+      {% include "klub/_vstopnica.html" with gost=True nova=True %}
 
       {% if rezervacija.je_aktivna %}
         {% if rezervacija.status == 'caka' or not rezervacija.prihod %}
-          <form class="karta__akcije" method="post" action="{% url 'klub:vhod_oznaci' rezervacija.pk %}">
+          <form class="vhod__akcije" method="post" action="{% url 'klub:vhod_oznaci' rezervacija.pk %}">
             {% csrf_token %}
             {% if rezervacija.status == 'caka' %}
-              <button type="submit" name="akcija" value="potrdi" class="gumb gumb--obroba">Potrdi rezervacijo</button>
+              <button type="submit" name="akcija" value="potrdi" class="gumb gumb--tih">Potrdi rezervacijo</button>
             {% endif %}
             {% if not rezervacija.prihod %}
               <button type="submit" name="akcija" value="prihod" class="gumb">Gost je prišel</button>
@@ -53,7 +36,7 @@
           </form>
         {% endif %}
       {% endif %}
-    </article>
+    </div>
   {% elif koda %}
     <p class="prazno">Rezervacije s kodo {{ koda }} ni. Preveri, ali je koda pravilno prepisana.</p>
   {% endif %}

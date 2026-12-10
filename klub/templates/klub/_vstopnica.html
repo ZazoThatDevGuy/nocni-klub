@@ -1,0 +1,37 @@
+{% comment %}
+  Zlata vstopnica za eno rezervacijo. Uporabljajo jo Moje rezervacije, urejanje in Vhod.
+  Neobvezno: povezava=True (naslov je povezava na dogodek), gost=True (pokaže uporabnika),
+  nova=True (vstopnica pride na stran z animacijo).
+{% endcomment %}
+<article class="vstopnica vstopnica--{{ rezervacija.status }}{% if rezervacija.dogodek.je_mimo %} vstopnica--pretekla{% endif %}{% if nova %} nova{% endif %}" data-koda="{{ rezervacija.koda }}">
+  <div class="vstopnica__glavno">
+    <p class="vstopnica__kdaj">
+      <time datetime="{{ rezervacija.dogodek.zacetek|date:'c' }}">
+        {{ rezervacija.dogodek.zacetek|date:"l, j. F"|capfirst }} ob {{ rezervacija.dogodek.zacetek|date:"H.i" }}
+      </time>
+    </p>
+    <h3 class="vstopnica__dogodek">
+      {% if povezava and rezervacija.dogodek.objavljen %}
+        <a href="{{ rezervacija.dogodek.get_absolute_url }}">{{ rezervacija.dogodek.naslov }}</a>
+      {% else %}
+        {{ rezervacija.dogodek.naslov }}
+      {% endif %}
+    </h3>
+    <dl class="vstopnica__podatki">
+      {% if gost %}<div><dt>Gost</dt><dd>{{ rezervacija.uporabnik.username }}</dd></div>{% endif %}
+      <div><dt>Miza</dt><dd data-polje="miza">{{ rezervacija.miza.oznaka }}</dd></div>
+      <div><dt>Gostov</dt><dd data-polje="gostje">{{ rezervacija.stevilo_gostov }}</dd></div>
+      {% if rezervacija.opomba or urejanje %}
+        <div class="vstopnica__opomba"><dt>Opomba</dt><dd data-polje="opomba">{{ rezervacija.opomba|default:"brez opombe" }}</dd></div>
+      {% endif %}
+    </dl>
+    {% if urejanje %}<div class="predogled__sedezi" aria-hidden="true"></div>{% endif %}
+    <p class="status status--{{ rezervacija.status }}">{{ rezervacija.get_status_display }}</p>
+    {% if rezervacija.prihod %}<p class="zig">Prihod ob {{ rezervacija.prihod|date:"H.i" }}</p>{% endif %}
+  </div>
+
+  <div class="vstopnica__odrezek">
+    <p class="vstopnica__napis">Koda za vhod</p>
+    <p class="koda"><span class="skrito">{{ rezervacija.koda }}</span>{% for znak in rezervacija.koda %}<span class="koda__znak" style="--k: {{ forloop.counter0 }}" aria-hidden="true">{{ znak }}</span>{% endfor %}</p>
+  </div>
+</article>

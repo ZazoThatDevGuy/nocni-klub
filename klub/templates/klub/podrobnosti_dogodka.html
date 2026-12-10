@@ -11,13 +11,13 @@
       {{ dogodek.zacetek|date:"l, j. F Y"|capfirst }} ob {{ dogodek.zacetek|date:"H.i" }}
     </time>
   </p>
-  <h1 class="tisk dogodek__naslov">{{ dogodek.naslov }}</h1>
+  <h1 class="dogodek__naslov">{{ dogodek.naslov }}</h1>
 
   {% with izvajalci=dogodek.izvajalci.all %}
     {% if izvajalci %}
-      <ul class="postava postava--velika" aria-label="Izvajalci">
+      <ul class="postava" aria-label="Izvajalci">
         {% for izvajalec in izvajalci %}
-          <li>{{ izvajalec.ime }}{% if izvajalec.zanr %} <span class="postava__zanr">{{ izvajalec.zanr }}</span>{% endif %}</li>
+          <li class="postava__ime">{{ izvajalec.ime }}{% if izvajalec.zanr %} <span class="postava__zanr">{{ izvajalec.zanr }}</span>{% endif %}</li>
         {% endfor %}
       </ul>
     {% endif %}
@@ -45,25 +45,29 @@
   {% if dogodek.je_mimo %}
     <p class="prazno">Ta večer je že mimo, zato mize niso več na voljo.</p>
   {% elif cone %}
+    <p class="mize__namig">Klikni mizo, ki ti je všeč, in jo rezerviraj.</p>
+    {% url 'klub:rezerviraj' dogodek.pk as rezerviraj %}
     {% for ime_cone, mize in cone %}
       <h3 class="cona">{{ ime_cone }}</h3>
-      <ul class="tloris">
+      <ul class="tloris" data-prizgi>
         {% for miza in mize %}
-          <li class="miza">
-            <span class="miza__krog" style="--n: {{ miza.stevilo_sedezev }}">
-              {% for sedez in miza.sedezi %}<span class="sedez" style="--i: {{ sedez }}" aria-hidden="true"></span>{% endfor %}
-              <span class="miza__oznaka">{{ miza.oznaka }}</span>
-            </span>
-            <span class="miza__podatki">
-              do {{ miza.stevilo_sedezev }} oseb<br>
-              {% if miza.minimalna_poraba %}min. poraba {{ miza.minimalna_poraba }} €{% else %}brez minimalne porabe{% endif %}
-            </span>
+          <li style="--t: {{ forloop.counter0 }}">
+            <a class="miza" href="{{ rezerviraj }}?miza={{ miza.pk }}">
+              <span class="miza__krog" style="--n: {{ miza.stevilo_sedezev }}" aria-hidden="true">
+                {% for sedez in miza.sedezi %}<span class="sedez" style="--i: {{ sedez }}"></span>{% endfor %}
+                <span class="miza__plosca">{{ miza.oznaka }}</span>
+              </span>
+              <span class="miza__podatki">
+                <span class="skrito">Rezerviraj mizo {{ miza.oznaka }}, </span>do {{ miza.stevilo_sedezev }} oseb<br>
+                {% if miza.minimalna_poraba %}min. poraba {{ miza.minimalna_poraba }} €{% else %}brez minimalne porabe{% endif %}
+              </span>
+            </a>
           </li>
         {% endfor %}
       </ul>
     {% endfor %}
     <p class="mize__akcija">
-      <a class="gumb" href="{% url 'klub:rezerviraj' dogodek.pk %}">Rezerviraj mizo</a>
+      <a class="gumb" href="{{ rezerviraj }}">Rezerviraj mizo</a>
       {% if not user.is_authenticated %}
         <span class="mize__opomba">Za rezervacijo je potrebna prijava.</span>
       {% endif %}

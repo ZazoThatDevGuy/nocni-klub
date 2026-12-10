@@ -1,37 +1,12 @@
-<li class="rezervacija">
-  <div class="rezervacija__vsebina">
-    <p class="rezervacija__kdaj">
-      <time datetime="{{ rezervacija.dogodek.zacetek|date:'c' }}">
-        {{ rezervacija.dogodek.zacetek|date:"l, j. F"|capfirst }} ob {{ rezervacija.dogodek.zacetek|date:"H.i" }}
-      </time>
-    </p>
-    <h3 class="rezervacija__dogodek">
-      {% if rezervacija.dogodek.objavljen %}
-        <a href="{{ rezervacija.dogodek.get_absolute_url }}">{{ rezervacija.dogodek.naslov }}</a>
-      {% else %}
-        {{ rezervacija.dogodek.naslov }}
-      {% endif %}
-    </h3>
-    <p class="rezervacija__podatki">
-      Miza {{ rezervacija.miza.oznaka }}, gostov: {{ rezervacija.stevilo_gostov }}
-      {% if rezervacija.opomba %}<br>Opomba: {{ rezervacija.opomba }}{% endif %}
-    </p>
-    <p class="status status--{{ rezervacija.status }}">{{ rezervacija.get_status_display }}</p>
-  </div>
-
-  <div class="rezervacija__desno">
-    <p class="rezervacija__koda">
-      <span class="rezervacija__oznaka">Koda za vhod</span>
-      <span class="koda">{{ rezervacija.koda }}</span>
-    </p>
-    {% if rezervacija.je_aktivna and not rezervacija.dogodek.je_mimo %}
-      <div class="rezervacija__akcije">
-        <a class="gumb" href="{% url 'klub:uredi_rezervacijo' rezervacija.pk %}">Uredi</a>
-        <form method="post" action="{% url 'klub:preklici_rezervacijo' rezervacija.pk %}">
-          {% csrf_token %}
-          <button type="submit" class="gumb gumb--tih">Prekliči</button>
-        </form>
-      </div>
-    {% endif %}
-  </div>
+<li class="rezervacije__vnos" data-odhod data-pojav style="--i: {{ forloop.counter0 }}">
+  {% include "klub/_vstopnica.html" with povezava=True %}
+  {% if rezervacija.je_aktivna and not rezervacija.dogodek.je_mimo %}
+    <div class="rezervacije__akcije">
+      <a class="gumb gumb--tih" href="{% url 'klub:uredi_rezervacijo' rezervacija.pk %}">Uredi</a>
+      <form method="post" action="{% url 'klub:preklici_rezervacijo' rezervacija.pk %}" data-preklic>
+        {% csrf_token %}
+        <button type="submit" class="gumb gumb--tih">Prekliči</button>
+      </form>
+    </div>
+  {% endif %}
 </li>
