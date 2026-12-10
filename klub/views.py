@@ -44,6 +44,17 @@ def podrobnosti_dogodka(request, pk):
     )
 
 
+def izbrana_miza(request, dogodek):
+    """Miza, na katero je gost kliknil na tlorisu (?miza=<id>), če je za ta večer še prosta."""
+    try:
+        pk = int(request.GET.get('miza', ''))
+    except ValueError:
+        return {}
+    if dogodek.proste_mize().filter(pk=pk).exists():
+        return {'miza': pk}
+    return {}
+
+
 @login_required
 def nova_rezervacija(request, pk):
     """Z3: prijavljen gost rezervira prosto mizo za dogodek."""
@@ -52,7 +63,7 @@ def nova_rezervacija(request, pk):
         messages.error(request, 'Ta dogodek se je že začel, zato rezervacija ni več mogoča.')
         return redirect(dogodek)
 
-    form = RezervacijaForm(request.POST or None, dogodek=dogodek)
+    form = RezervacijaForm(request.POST or None, dogodek=dogodek, initial=izbrana_miza(request, dogodek))
     if request.method == 'POST' and form.is_valid():
         rezervacija = form.save(commit=False)
         rezervacija.uporabnik = request.user

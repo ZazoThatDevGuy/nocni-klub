@@ -1,25 +1,29 @@
 /*
-  Slog strani Polnoč.
-  Zgled je dvobarvni riso letak: besedilo je v modrem črnilu, fluorescentno
-  roza pa je samo za okrasje, na primer za zamik tiska in sedeže okoli miz.
+  Slog strani Polnoč: zlata polnoč.
+  Temna slivova noč, šampanjsko zlato in elegantna serifna pisava. Vsaka podrobnost ima
+  svojo kratko zgodbo: ura zaniha na polnoč, sedeži se prižgejo kot sveče, koda na
+  vstopnici se obrne kot na tabli na letališču. Kdor ima v sistemu izklopljene animacije,
+  dobi mirno različico brez gibanja (spodaj, prefers-reduced-motion).
 */
 
 :root {
-  --papir: #f3f2f7;
-  --belo: #ffffff;
-  --crnilo: #2a3a66;      /* besedilo */
-  --modra: #3d5588;       /* riso Federal Blue */
-  --roza: #ff48b0;        /* riso Fluorescent Pink, samo za okrasje */
-  --roza-svetla: #ffe1f1;
-  --napaka: #a1005a;
+  --noc: #140e19;           /* ozadje */
+  --zamet: #1e1525;         /* dvignjene površine */
+  --zlato: #d8b878;         /* šampanjec */
+  --zlato-sv: #f4e2b0;      /* svetlo zlato, za poudarke in luč */
+  --zlato-tm: #9c7b45;
+  --slonovina: #eee5d5;     /* besedilo */
+  --dim: #a99c86;           /* tiho besedilo */
+  --granat: #e8838c;        /* napake */
+  --crta: rgba(216, 184, 120, 0.22);
 
-  --crta: 3px;
-  --zamik: 4px;
+  --folija: linear-gradient(100deg, #b8924a 0%, #f4e2b0 28%, #b8924a 48%, #f7e9c0 64%, #b8924a 100%);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 
-  --font-plakat: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  --font-besedilo: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", "Times New Roman", serif;
+  --font-sans: "Jost", system-ui, sans-serif;
 
-  --sirina: 70rem;
+  --sirina: 72rem;
 }
 
 *,
@@ -30,106 +34,193 @@
 
 html {
   font-size: 106.25%; /* 17 px */
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
-  background: var(--papir);
-  color: var(--crnilo);
-  font-family: var(--font-besedilo);
-  line-height: 1.55;
+  min-height: 100vh;
+  background-color: var(--noc);
+  background-image:
+    radial-gradient(70rem 40rem at 85% -8%, rgba(98, 54, 112, 0.45), transparent 65%),
+    radial-gradient(50rem 30rem at -10% 30%, rgba(60, 32, 72, 0.35), transparent 70%);
+  background-attachment: fixed;
+  color: var(--slonovina);
+  font-family: var(--font-sans);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Rahlo zrnje čez vse, kot pri fotografiji na filmu. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='z'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23z)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: rgba(244, 226, 176, 0.85);
+  color: #22170a;
 }
 
 a {
   color: inherit;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-}
-
-a:hover {
-  text-decoration-color: var(--roza);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
 }
 
 :focus-visible {
-  outline: 3px solid var(--roza);
-  outline-offset: 3px;
+  outline: 2px solid var(--zlato-sv);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
-/* Zamaknjen tisk: modro črnilo z roza odtisom, kot pri riso letaku. */
-.tisk {
-  color: var(--modra);
-  text-shadow: 0.05em 0.045em 0 var(--roza);
+.skrito {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .preskoci {
   position: absolute;
   left: -999px;
   top: 0.5rem;
+  z-index: 70;
   padding: 0.5rem 1rem;
-  background: var(--belo);
+  background: var(--zlato-sv);
+  color: #22170a;
 }
 
 .preskoci:focus {
   left: 1rem;
 }
 
-/* Glava */
+/* ---------- Glava ---------- */
 
 .glava {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 2rem;
+  gap: 1rem 2.5rem;
   max-width: var(--sirina);
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 1rem;
+  padding: 1.75rem 1.5rem 1rem;
 }
 
+/* Znak je iz zlate folije. Ob odprtju strani čezenj enkrat preleti odsev. */
 .znak {
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: 2.6rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 2.15rem;
   line-height: 1;
   text-decoration: none;
+  background: var(--folija);
+  background-size: 250% 100%;
+  background-position: 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  view-transition-name: znak;
+  animation: folija 2.4s 0.3s var(--ease) both;
+}
+
+.znak:hover {
+  animation: folija-znova 1.6s var(--ease);
 }
 
 .meni {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1.5rem;
-  font-weight: 600;
+  align-items: center;
+  gap: 0.4rem 1.6rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  view-transition-name: meni;
 }
 
-.meni a {
+.meni a,
+.meni__odjava {
+  position: relative;
+  padding: 0.3rem 0;
+  color: var(--slonovina);
   text-decoration: none;
 }
 
-.meni a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--roza);
+/* Zlata črta se nariše od leve proti desni in ob odhodu izgine na desno. */
+.meni a::after,
+.meni__odjava::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--zlato-sv);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease);
+}
+
+.meni a:hover::after,
+.meni a:focus-visible::after,
+.meni__odjava:hover::after,
+.meni__odjava:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.meni a[aria-current="page"] {
+  color: var(--zlato-sv);
+}
+
+/* Trenutna stran ima nad sabo drobno luč. */
+.meni a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -0.4rem;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--zlato-sv);
+  box-shadow: 0 0 8px var(--zlato-sv);
 }
 
 .meni__uporabnik {
-  font-weight: 400;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--dim);
 }
 
 .meni form {
   display: inline;
+  margin: 0;
 }
 
-.meni .gumb--tih {
-  text-decoration: none;
+.meni__odjava {
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
 }
 
-.meni .gumb--tih:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--roza);
-}
-
-/* Vsebina */
+/* ---------- Vsebina in skupni deli ---------- */
 
 .vsebina {
   max-width: var(--sirina);
@@ -137,205 +228,511 @@ a:hover {
   padding: 0 1.5rem;
 }
 
+.stran__naslov {
+  margin: 0.4rem 0 0.7rem;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(2.9rem, 7vw, 4.9rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  animation: izostri 1.2s 0.1s var(--ease) both;
+}
+
+.stran__podnaslov {
+  max-width: 46ch;
+  margin: 0 0 2.2rem;
+  font-size: 1.05rem;
+  color: var(--dim);
+  animation: izostri 1.1s 0.35s var(--ease) both;
+}
+
+.stran {
+  padding-top: 1rem;
+}
+
+.nazaj {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-size: 0.92rem;
+  color: var(--dim);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.nazaj::before {
+  content: "";
+  width: 1.4rem;
+  height: 1px;
+  background: var(--zlato);
+  transition: width 0.5s var(--ease);
+}
+
+.nazaj:hover {
+  color: var(--slonovina);
+}
+
+.nazaj:hover::before {
+  width: 2.6rem;
+}
+
+.prazno {
+  max-width: 52ch;
+  padding: 1.5rem 0;
+  font-size: 1.05rem;
+  color: var(--dim);
+}
+
+.prazno a,
+.opomba a {
+  color: var(--zlato-sv);
+}
+
+.opomba {
+  max-width: 46ch;
+  margin: 1.4rem 0 0;
+  font-size: 0.92rem;
+  color: var(--dim);
+}
+
+/* ---------- Gumbi ---------- */
+
+/* Zlat gumb: ob prihodu miške se folija premakne, kot bi se gumb obrnil proti luči. */
+.gumb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--folija);
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  box-shadow: 0 10px 30px -14px rgba(244, 226, 176, 0.55);
+  color: #22170a;
+  font: 600 0.95rem/1 var(--font-sans);
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-position 0.9s var(--ease), transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.gumb:hover {
+  background-position: 0 0;
+  box-shadow: 0 16px 36px -14px rgba(244, 226, 176, 0.75);
+  transform: translateY(-1px);
+}
+
+.gumb:active {
+  transform: scale(0.98);
+}
+
+.gumb--tih {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(216, 184, 120, 0.45);
+  color: var(--zlato-sv);
+}
+
+.gumb--tih:hover {
+  background: rgba(216, 184, 120, 0.08);
+  box-shadow: inset 0 0 0 1px var(--zlato-sv);
+}
+
+/* Med pošiljanjem čez gumb teče odsev. */
+.gumb.poslano {
+  pointer-events: none;
+  animation: folija-teci 1.2s linear infinite;
+}
+
+/* ---------- Program ---------- */
+
 .uvod {
-  padding: 2rem 0 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem 0 3.5rem;
 }
 
 .uvod__naslov {
   margin: 0;
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: clamp(4rem, 14vw, 9rem);
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(4.2rem, 13vw, 9.5rem);
   line-height: 0.85;
+  letter-spacing: -0.02em;
+  animation: izostri 1.3s 0.15s var(--ease) both;
 }
 
-.uvod__besedilo {
+.uvod__podnaslov {
   max-width: 34ch;
-  margin: 2.25rem 0 0;
-  font-size: 1.2rem;
+  margin: 2.2rem 0 0;
+  font-size: 1.15rem;
+  color: var(--dim);
+  animation: izostri 1.1s 0.45s var(--ease) both;
 }
 
-.prazno {
-  max-width: 50ch;
-  padding: 1.5rem 0;
-  font-size: 1.1rem;
+.odstevanje {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 2.4rem 0 0;
+  animation: izostri 1.1s 0.7s var(--ease) both;
 }
 
-/* Program */
+.odstevanje__napis {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--zlato);
+}
+
+.odstevanje__cas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+}
+
+.enota {
+  display: flex;
+  flex-direction: column;
+  min-width: 3.4rem;
+}
+
+.enota b {
+  display: inline-block;
+  font-weight: 500;
+  font-size: 2.7rem;
+  line-height: 1;
+  color: var(--zlato-sv);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.enota b.tik {
+  animation: tik 0.5s var(--ease);
+}
+
+.enota small {
+  margin-top: 0.3rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+
+/* Ura: velik kazalec ob odprtju zaniha na polnoč, mali potem šteje prave sekunde. */
+.ura {
+  justify-self: end;
+  width: 100%;
+  max-width: 22rem;
+  overflow: visible;
+  animation: ura-pojav 1.6s var(--ease) both;
+}
+
+.ura__obroc {
+  fill: none;
+  stroke: rgba(216, 184, 120, 0.45);
+  stroke-width: 0.8;
+}
+
+.ura__minute,
+.ura__ure {
+  fill: none;
+  transform: rotate(-90deg);
+  transform-origin: 100px 100px;
+}
+
+.ura__minute {
+  stroke: rgba(216, 184, 120, 0.35);
+  stroke-width: 3;
+  stroke-dasharray: 0.45 8.9748; /* 60 črtic po obodu kroga s polmerom 90 */
+}
+
+.ura__ure {
+  stroke: var(--zlato);
+  stroke-width: 9;
+  stroke-dasharray: 1.2 44.877; /* 12 daljših črtic, r = 88 */
+  stroke-dashoffset: 0.6;
+}
+
+.ura__polnoc {
+  fill: var(--zlato-sv);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  animation: zasije 1.8s 1.8s ease both;
+}
+
+.ura__kazalec {
+  stroke: var(--zlato-sv);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  transform-origin: 100px 100px;
+  filter: drop-shadow(0 0 4px rgba(244, 226, 176, 0.6));
+  animation: kazalec 2.1s 0.2s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.ura__sekunde {
+  stroke: var(--zlato);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 100px 100px;
+  transition: transform 0.35s cubic-bezier(0.4, 2.2, 0.6, 1), opacity 0.8s;
+}
+
+.ura.tece .ura__sekunde {
+  opacity: 0.75;
+}
+
+.ura__os {
+  fill: var(--zlato-sv);
+}
 
 .program {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: var(--crta) solid var(--modra);
+  border-top: 1px solid var(--crta);
 }
 
 .vecer {
-  border-bottom: var(--crta) solid var(--modra);
+  border-bottom: 1px solid var(--crta);
 }
 
 .vecer__povezava {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: 6rem 1fr auto;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1.5rem;
-  padding: 1.5rem 0.75rem;
+  gap: 2rem;
+  padding: 1.8rem 1rem;
   text-decoration: none;
 }
 
-.vecer__povezava:hover {
-  background: var(--roza-svetla);
+/* Ob prihodu miške pod večerom steče svetla črta, z leve pa ga oblije topla luč. */
+.vecer__povezava::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(60% 140% at 0% 50%, rgba(244, 226, 176, 0.1), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
 }
 
-.vecer__povezava:hover .vecer__naslov {
-  text-decoration: underline;
-  text-decoration-color: var(--roza);
-  text-decoration-thickness: 3px;
+.vecer__povezava::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--zlato-sv) 20%, var(--zlato-sv) 60%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.8s var(--ease);
+}
+
+.vecer__povezava:hover::before,
+.vecer__povezava:focus-visible::before {
+  opacity: 1;
+}
+
+.vecer__povezava:hover::after,
+.vecer__povezava:focus-visible::after {
+  transform: scaleX(1);
 }
 
 .vecer__datum {
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-family: var(--font-plakat);
-  line-height: 0.85;
 }
 
 .vecer__dan {
-  font-weight: 800;
-  font-size: 4.5rem;
-  color: var(--modra);
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 4.4rem;
+  line-height: 0.8;
+  font-variant-numeric: lining-nums;
+  transition: color 0.4s;
 }
 
 .vecer__mesec {
-  font-weight: 600;
-  font-size: 1.4rem;
+  margin-top: 0.35rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--dim);
   text-transform: lowercase; /* slovenski prevod Djanga vrne »Dec« */
 }
 
 .vecer__kdaj {
   margin: 0;
-  font-weight: 600;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--zlato);
 }
 
 .vecer__naslov {
-  margin: 0.1rem 0 0.4rem;
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: 2.4rem;
-  line-height: 1;
+  margin: 0.15rem 0 0.35rem;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
+  line-height: 1.02;
+  transition: transform 0.6s var(--ease);
+}
+
+.vecer__postava {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--dim);
 }
 
 .vecer__cena {
   margin: 0;
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: 1.8rem;
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  color: var(--zlato-sv);
   white-space: nowrap;
+  font-variant-numeric: lining-nums;
 }
 
-/* Postava izvajalcev: imena, ločena z roza poševnico, kot na plakatu. */
+.vecer__povezava:hover .vecer__dan,
+.vecer__povezava:focus-visible .vecer__dan {
+  color: var(--zlato-sv);
+}
+
+.vecer__povezava:hover .vecer__naslov,
+.vecer__povezava:focus-visible .vecer__naslov {
+  transform: translateX(0.35rem);
+}
+
+/* ---------- Dogodek ---------- */
+
+.dogodek {
+  padding-bottom: 3rem;
+}
+
+.dogodek__kdaj {
+  margin: 2rem 0 0.3rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.35rem;
+  color: var(--zlato);
+}
+
+/* Naslov dogodka pride iz teme: zamegljen in razprt se zbere in izostri. */
+.dogodek__naslov {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(3.4rem, 10vw, 7.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+  animation: naslov-izostri 1.5s 0.1s var(--ease) both;
+}
 
 .postava {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.6rem;
-  margin: 0;
+  gap: 0.8rem 2.6rem;
+  margin: 1.8rem 0 0;
   padding: 0;
   list-style: none;
-  font-family: var(--font-plakat);
-  font-weight: 600;
-  font-size: 1.4rem;
-  line-height: 1.2;
 }
 
-.postava li + li::before {
-  content: "/";
-  margin-right: 0.6rem;
-  color: var(--roza);
-}
-
-.postava--velika {
-  margin: 0.5rem 0 2rem;
-  font-size: clamp(1.7rem, 4.5vw, 2.8rem);
+.postava__ime {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3.4vw, 2.2rem);
   line-height: 1.1;
+  animation: izostri 1s var(--ease) both;
+  animation-delay: 0.5s;
+}
+
+.postava__ime + .postava__ime {
+  animation-delay: 0.65s;
 }
 
 .postava__zanr {
-  font-family: var(--font-besedilo);
-  font-weight: 400;
-  font-size: 0.95rem;
-}
-
-/* Podrobnosti dogodka */
-
-.nazaj {
-  display: inline-block;
-  margin: 1rem 0 2rem;
-  font-weight: 600;
-}
-
-.dogodek__kdaj {
-  margin: 0;
-  font-weight: 600;
-  font-size: 1.15rem;
-}
-
-.dogodek__naslov {
-  margin: 0.25rem 0 0.75rem;
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: clamp(3.5rem, 11vw, 7.5rem);
-  line-height: 0.88;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  color: var(--dim);
 }
 
 .dejstva {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem 3.5rem;
-  margin: 0 0 2rem;
+  gap: 1.2rem 3.5rem;
+  margin: 2.4rem 0 0;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--crta);
 }
 
 .dejstva dt {
-  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--dim);
 }
 
 .dejstva dd {
-  margin: 0;
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: 2.2rem;
-  line-height: 1.1;
+  margin: 0.1rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--zlato-sv);
+  font-variant-numeric: lining-nums;
 }
 
 .dogodek__opis {
-  max-width: 62ch;
-  font-size: 1.1rem;
+  max-width: 58ch;
+  margin-top: 2rem;
+  font-size: 1.08rem;
+  color: #ddd2bf;
 }
 
-/* Proste mize kot majhen tloris */
+/* ---------- Tloris miz ---------- */
 
 .mize {
-  margin-top: 3.5rem;
-  border-top: var(--crta) solid var(--modra);
+  padding: 3rem 0 2rem;
+  border-top: 1px solid var(--crta);
 }
 
 .mize__naslov {
-  margin: 1.25rem 0 0;
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: 2.8rem;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+}
+
+.mize__namig {
+  margin: 0.4rem 0 0;
+  color: var(--dim);
 }
 
 .cona {
-  margin: 2rem 0 0.5rem;
-  font-size: 1.1rem;
+  margin: 2.4rem 0 0.8rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--zlato);
 }
 
 .tloris {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-  gap: 1rem 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -345,385 +742,630 @@ a:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
+  gap: 0.8rem;
+  padding: 1rem 0.5rem 1.1rem;
+  border-radius: 1.2rem;
+  text-decoration: none;
+  transition: background 0.5s var(--ease);
+}
+
+.miza:hover,
+.miza:focus-visible {
+  background: rgba(244, 226, 176, 0.04);
 }
 
 .miza__krog {
   position: relative;
+  width: 8.4rem;
+  height: 8.4rem;
+  transition: filter 0.4s;
+}
+
+/* Miza je temna plošča z zlatim robom. Ko jo izbereš z miško, zadiha. */
+.miza__plosca {
+  position: absolute;
+  inset: 1.55rem;
   display: grid;
   place-items: center;
-  width: 5.5rem;
-  height: 5.5rem;
-  margin: 1.5rem;
+  border: 1px solid rgba(216, 184, 120, 0.5);
   border-radius: 50%;
-  background: var(--modra);
-  color: var(--belo);
-  box-shadow: var(--zamik) var(--zamik) 0 var(--roza);
+  background: radial-gradient(circle at 35% 28%, #33253b, #160f1b 70%);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.65);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  font-variant-numeric: lining-nums;
+  text-align: center;
+  transition: border-color 0.4s, color 0.4s, transform 0.6s var(--ease);
 }
 
-.miza__oznaka {
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: 1.35rem;
-  line-height: 1;
+.miza:hover .miza__plosca,
+.miza:focus-visible .miza__plosca {
+  border-color: var(--zlato-sv);
+  color: var(--zlato-sv);
+  transform: scale(1.04);
+  animation: dih 2.8s ease-in-out infinite;
 }
 
+.miza:hover .miza__krog,
+.miza:focus-visible .miza__krog {
+  filter: brightness(1.2);
+}
+
+/* Sedeži okoli mize. Ko pride tloris na zaslon, se prižigajo eden za drugim kot sveče. */
 .sedez {
   position: absolute;
-  top: 50%;
   left: 50%;
-  width: 0.7rem;
-  height: 0.7rem;
-  margin: -0.35rem 0 0 -0.35rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem;
   border-radius: 50%;
-  background: var(--roza);
-  transform: rotate(calc(360deg / var(--n) * var(--i))) translateY(-3.65rem);
+  background: var(--zlato-sv);
+  box-shadow: 0 0 8px rgba(244, 226, 176, 0.8);
+  transform: rotate(calc(var(--i) * 360deg / var(--n))) translateY(-3.6rem);
+}
+
+.js .tloris .sedez {
+  opacity: 0.12;
+  box-shadow: none;
+}
+
+.js .tloris.viden .sedez {
+  animation: sveca 0.9s var(--ease) forwards;
+  animation-delay: calc(var(--t, 0) * 180ms + var(--i) * 70ms);
 }
 
 .miza__podatki {
-  font-size: 0.95rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--dim);
 }
 
 .mize__akcija {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem 1.5rem;
-  margin: 2.5rem 0 0;
+  gap: 1rem 1.6rem;
+  margin-top: 2.6rem;
 }
 
 .mize__opomba {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+  color: var(--dim);
 }
 
-/* Moje rezervacije */
+/* ---------- Obrazci ---------- */
 
-.rezervacije__naslov {
-  margin: 2.5rem 0 0.75rem;
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: 2.2rem;
+.dvostolpcno {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 3rem 5rem;
+  padding-bottom: 3rem;
 }
 
-.rezervacije {
+.obrazec {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 30rem;
+}
+
+.obrazec .gumb {
+  justify-self: start;
+  margin-top: 0.4rem;
+}
+
+.polje {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.polje label {
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  color: var(--dim);
+  transition: color 0.3s;
+}
+
+.polje:focus-within label {
+  color: var(--zlato-sv);
+}
+
+/* Ob vnosu se spodnja črta napolni z zlatom od leve proti desni. */
+.polje input,
+.polje select,
+.polje textarea {
+  width: 100%;
+  padding: 0.55rem 0 0.6rem;
+  border: 0;
+  border-bottom: 1px solid rgba(216, 184, 120, 0.35);
+  border-radius: 0;
+  background-color: transparent;
+  background-image: linear-gradient(var(--zlato-sv), var(--zlato-sv));
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  color: var(--slonovina);
+  font: 400 1.15rem/1.4 var(--font-sans);
+  transition: background-size 0.6s var(--ease), border-color 0.3s;
+}
+
+.polje input:focus,
+.polje select:focus,
+.polje textarea:focus {
+  outline: none;
+  background-size: 100% 2px;
+}
+
+.polje select {
+  appearance: none;
+  padding-right: 1.8rem;
+  background-image:
+    linear-gradient(var(--zlato-sv), var(--zlato-sv)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23d8b878' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-position: 0 100%, right 0.2rem center;
+  background-size: 0% 2px, 0.75rem;
+  cursor: pointer;
+}
+
+.polje select:focus {
+  background-size: 100% 2px, 0.75rem;
+}
+
+.polje select:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.polje option {
+  background: var(--zamet);
+  color: var(--slonovina);
+}
+
+.polje input:-webkit-autofill {
+  -webkit-text-fill-color: var(--slonovina);
+  box-shadow: 0 0 0 100px var(--noc) inset;
+}
+
+.polje--napaka input,
+.polje--napaka select {
+  border-bottom-color: var(--granat);
+}
+
+.polje__napaka {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  color: var(--granat);
+  animation: izostri 0.6s var(--ease) both;
+}
+
+.polje__pomoc {
+  font-size: 0.85rem;
+  color: var(--dim);
+}
+
+.polje__pomoc ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.napake {
+  padding: 0.4rem 0 0.4rem 1rem;
+  border-left: 2px solid var(--granat);
+  color: #f3c4c8;
+}
+
+.napake p {
   margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: var(--crta) solid var(--modra);
 }
 
-.rezervacija {
+.racun {
+  max-width: 30rem;
+  padding: 1.5rem 0 2rem;
+}
+
+/* ---------- Zlata vstopnica ---------- */
+
+.predogled {
+  position: sticky;
+  top: 2rem;
+  display: grid;
+  gap: 1rem;
+  margin-top: 7rem;
+  animation: izostri 1.2s 0.4s var(--ease) both;
+}
+
+html:not(.js) .predogled:has(.vstopnica--predogled) {
+  display: none;
+}
+
+.predogled__opis {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--dim);
+}
+
+.vstopnica {
+  --rez: 10.5rem; /* širina odrezka s kodo */
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--rez);
+  min-height: 13rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, #2b2016 0%, #4a3921 48%, #2d2116 100%);
+  box-shadow: inset 0 0 0 1px rgba(244, 226, 176, 0.45), 0 30px 60px -32px rgba(244, 226, 176, 0.4);
+  color: #f3e7cc;
+  /* Dve polkrožni zarezi tam, kjer se odtrga odrezek. */
+  -webkit-mask:
+    radial-gradient(circle at calc(100% - var(--rez)) 0, #0000 0.7rem, #000 calc(0.7rem + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at calc(100% - var(--rez)) 100%, #0000 0.7rem, #000 calc(0.7rem + 0.5px)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at calc(100% - var(--rez)) 0, #0000 0.7rem, #000 calc(0.7rem + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at calc(100% - var(--rez)) 100%, #0000 0.7rem, #000 calc(0.7rem + 0.5px)) bottom / 100% 51% no-repeat;
+}
+
+/* Odsev, ki preleti vstopnico, ko pride na stran ali ko jo pogledaš z miško. */
+.vstopnica::before {
+  content: "";
+  position: absolute;
+  inset: -50% -80%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 243, 210, 0.32) 50%, transparent 58%);
+  transform: translateX(-60%);
+}
+
+.vstopnica:hover::before {
+  transform: translateX(60%);
+  transition: transform 1.2s var(--ease);
+}
+
+.vstopnica.nova {
+  animation: vstopi 1.1s var(--ease) both;
+}
+
+.vstopnica.nova::before {
+  animation: blesk 1.4s 0.5s var(--ease) both;
+}
+
+.vstopnica.utrip {
+  animation: utrip 0.6s var(--ease);
+}
+
+.vstopnica__glavno {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  padding: 1.4rem 1.6rem 1.3rem;
+}
+
+.vstopnica__kdaj {
+  margin: 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: #d9c79f;
+}
+
+.vstopnica__dogodek {
+  margin: 0.1rem 0 0.6rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.85rem;
+  line-height: 1.05;
+  font-variant-numeric: lining-nums;
+  color: var(--zlato-sv);
+}
+
+.vstopnica__dogodek a {
+  text-decoration-color: rgba(244, 226, 176, 0.4);
+}
+
+.vstopnica__podatki {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  padding: 1.5rem 0.75rem;
-  border-bottom: var(--crta) solid var(--modra);
-}
-
-.rezervacija p {
+  gap: 0.4rem 1.6rem;
   margin: 0;
 }
 
-.rezervacija__kdaj {
-  font-weight: 600;
+.vstopnica__podatki dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: #cbb68a;
 }
 
-.rezervacija__dogodek {
-  margin: 0.1rem 0 0.4rem;
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: 2rem;
-  line-height: 1;
+.vstopnica__podatki dd {
+  margin: 0;
+  font-weight: 500;
 }
 
-.rezervacija__dogodek a {
-  text-decoration: none;
+.vstopnica__opomba {
+  flex-basis: 100%;
 }
 
-.rezervacija__dogodek a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--roza);
+.vstopnica__opomba dd {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.1rem;
 }
 
-.rezervacija__desno {
+.vstopnica__odrezek {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem 0.8rem;
+  border-left: 2px dashed rgba(244, 226, 176, 0.4);
 }
 
-.rezervacija__koda {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.rezervacija__oznaka {
-  font-size: 0.9rem;
+.vstopnica__napis {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: #d9c79f;
 }
 
 .koda {
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: 2.4rem;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  color: var(--modra);
-}
-
-.obrazec .koda {
-  font-size: 1.4rem;
-}
-
-.rezervacija__akcije {
   display: flex;
-  align-items: center;
-  gap: 1.25rem;
+  gap: 0.22rem;
+  margin: 0;
+}
+
+.koda__znak {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.85rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(180deg, #f8ecc6, #e2c588);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
+  color: #22170a;
+  font: 600 1rem/1 var(--font-sans);
+}
+
+/* Nova koda se obrne znak za znakom, kot tabla na letališču. */
+.nova .koda__znak {
+  animation: obrni 0.6s var(--ease) both;
+  animation-delay: calc(0.6s + var(--k) * 90ms);
+}
+
+/* Na predogledu koda še ne obstaja, zato polja čakajo in utripajo. */
+.koda--prazna .koda__znak {
+  background: rgba(244, 226, 176, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(244, 226, 176, 0.3);
+  animation: caka-kodo 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--k) * 120ms);
 }
 
 .status {
-  display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border: 2px solid var(--modra);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.rezervacija .status,
-.karta .status {
-  margin-top: 0.6rem;
+  justify-self: start;
+  margin: 0.8rem 0 0;
+  padding: 0.22rem 0.75rem;
+  border: 1px solid rgba(244, 226, 176, 0.45);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
 }
 
 .status--potrjena {
-  background: var(--modra);
-  color: var(--belo);
+  border-color: transparent;
+  background: rgba(244, 226, 176, 0.92);
+  color: #22170a;
 }
 
 .status--zavrnjena,
 .status--preklicana {
-  border-color: var(--napaka);
-  color: var(--napaka);
+  border-color: rgba(232, 131, 140, 0.6);
+  color: #f3c4c8;
 }
 
-.rezervacije--pretekle .rezervacija {
-  opacity: 0.7;
+.vstopnica--zavrnjena,
+.vstopnica--preklicana,
+.vstopnica--pretekla {
+  filter: saturate(0.35) brightness(0.8);
 }
 
-/* Vhod (samo osebje) */
+/* Žig ob prihodu gosta: pade na vstopnico in se odtisne. */
+.zig {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 1.1rem;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--zlato-sv);
+  border-radius: 0.4rem;
+  color: var(--zlato-sv);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.15rem;
+  font-variant-numeric: lining-nums;
+  transform: rotate(-8deg);
+  animation: zig 0.7s 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+/* Luči na predogledu: ena luč je en gost. Preveč gostov za mizo zasveti rdeče. */
+.predogled__sedezi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-height: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.luc {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: rgba(244, 226, 176, 0.18);
+  transition: background 0.4s, box-shadow 0.4s;
+}
+
+.luc.prizgana {
+  background: #fff1c8;
+  box-shadow: 0 0 10px rgba(255, 241, 200, 0.9);
+}
+
+.luc.odvec {
+  background: var(--granat);
+  box-shadow: 0 0 10px rgba(232, 131, 140, 0.8);
+}
+
+/* ---------- Moje rezervacije ---------- */
+
+.rezervacije__naslov {
+  margin: 2.5rem 0 1rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.6rem;
+  color: var(--zlato);
+}
+
+.rezervacije {
+  display: grid;
+  gap: 1.8rem;
+  max-width: 46rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rezervacije__vnos {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.rezervacije__akcije {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.rezervacije__akcije form {
+  margin: 0;
+}
+
+/* Preklicana vstopnica pred pošiljanjem ugasne in odplava na desno. */
+.rezervacije__vnos.odhaja {
+  animation: odhod 0.5s var(--ease) forwards;
+}
+
+/* ---------- Vhod ---------- */
 
 .vhod {
-  max-width: 34rem;
-  padding: 1rem 0 2rem;
+  max-width: 46rem;
+  padding-bottom: 2rem;
 }
 
 .vhod__iskanje label {
   display: block;
-  margin-bottom: 0.3rem;
-  font-weight: 600;
+  margin-bottom: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--dim);
 }
 
 .vhod__vrstica {
   display: flex;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.4rem;
 }
 
-.vhod__vrstica input {
-  flex: 1;
-  min-width: 0;
-  padding: 0.5rem 0.7rem;
-  border: 2px solid var(--modra);
-  border-radius: 0;
-  background: var(--belo);
-  color: var(--modra);
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: 2rem;
-  letter-spacing: 0.12em;
+.kodno-polje {
+  position: relative;
+}
+
+.kodno-polje input {
+  width: 15.5rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid rgba(216, 184, 120, 0.4);
+  border-radius: 0.8rem;
+  background: rgba(244, 226, 176, 0.05);
+  color: var(--slonovina);
+  font: 600 1.6rem/1 var(--font-sans);
+  letter-spacing: 0.5em;
   text-transform: uppercase;
 }
 
-.karta {
-  margin-top: 2rem;
-  padding: 1.5rem;
-  border: var(--crta) solid var(--modra);
-  background: var(--belo);
-  box-shadow: 6px 6px 0 var(--roza);
+.kodno-polje__celice {
+  display: none;
 }
 
-.karta p {
-  margin: 0;
+/* Z JavaScriptom je pravo polje nevidno nad šestimi celicami, ki kažejo vpisane znake. */
+.js .kodno-polje input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: text;
 }
 
-.karta__koda {
-  font-size: 3rem;
+.js .kodno-polje__celice {
+  display: flex;
+  gap: 0.45rem;
+  pointer-events: none;
 }
 
-.karta__podatki {
+.celica {
   display: grid;
-  gap: 0.6rem;
-  margin: 1.25rem 0 0;
+  place-items: center;
+  width: 2.6rem;
+  height: 3.3rem;
+  border: 1px solid rgba(216, 184, 120, 0.38);
+  border-radius: 0.55rem;
+  background: rgba(244, 226, 176, 0.04);
+  color: var(--zlato-sv);
+  font: 600 1.6rem/1 var(--font-sans);
+  transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-.karta__podatki div {
+.kodno-polje:focus-within .celica.trenutna {
+  border-color: var(--zlato-sv);
+  box-shadow: 0 0 0 3px rgba(244, 226, 176, 0.12), 0 0 18px rgba(244, 226, 176, 0.25);
+}
+
+.kodno-polje:focus-within .celica.trenutna:empty::after {
+  content: "";
+  width: 1px;
+  height: 1.5rem;
+  background: var(--zlato-sv);
+  animation: utripa 1s steps(1) infinite;
+}
+
+.celica.vpis {
+  animation: vpis 0.35s var(--ease);
+}
+
+.vhod__rezultat {
   display: grid;
-  grid-template-columns: 6rem 1fr;
   gap: 1rem;
+  max-width: 40rem;
+  margin-top: 2.6rem;
 }
 
-.karta__podatki dt {
-  font-weight: 600;
-}
-
-.karta__podatki dd {
-  margin: 0;
-}
-
-.karta .karta__prihod {
-  margin-top: 1.25rem;
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: 1.8rem;
-  color: var(--modra);
-}
-
-.karta__akcije {
+.vhod__akcije {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin-top: 1.5rem;
+  gap: 0.8rem;
 }
 
-/* Gumbi in obrazci */
-
-.gumb {
-  display: inline-block;
-  padding: 0.7rem 1.3rem;
-  border: 0;
-  background: var(--modra);
-  color: var(--belo);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  box-shadow: var(--zamik) var(--zamik) 0 var(--roza);
-}
-
-.gumb:hover {
-  background: var(--crnilo);
-}
-
-.gumb:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--roza);
-}
-
-.gumb--obroba {
-  background: var(--belo);
-  color: var(--modra);
-  box-shadow: inset 0 0 0 2px var(--modra), var(--zamik) var(--zamik) 0 var(--roza);
-}
-
-.gumb--obroba:hover {
-  background: var(--roza-svetla);
-}
-
-.gumb--tih {
-  background: transparent;
-  color: var(--crnilo);
-  box-shadow: none;
-  padding: 0;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-}
-
-.gumb--tih:hover {
-  background: transparent;
-  text-decoration-color: var(--roza);
-}
-
-.gumb--tih:active {
-  transform: none;
-  box-shadow: none;
-}
-
-.obrazec {
-  max-width: 26rem;
-  padding: 1rem 0 2rem;
-}
-
-.obrazec__naslov {
-  margin: 1rem 0 1.5rem;
-  font-family: var(--font-plakat);
-  font-weight: 800;
-  font-size: clamp(3rem, 9vw, 5rem);
-  line-height: 0.9;
-}
-
-.obrazec p {
-  margin: 0 0 1.25rem;
-}
-
-.obrazec .nazaj {
-  margin-bottom: 0;
-}
-
-.obrazec .obrazec__dogodek {
-  margin-bottom: 2rem;
-  font-size: 1.1rem;
-}
-
-.obrazec label {
-  display: block;
-  margin-bottom: 0.3rem;
-  font-weight: 600;
-}
-
-.obrazec input,
-.obrazec select,
-.obrazec textarea {
-  width: 100%;
-  padding: 0.6rem 0.7rem;
-  border: 2px solid var(--modra);
-  border-radius: 0;
-  background: var(--belo);
-  color: var(--crnilo);
-  font: inherit;
-}
-
-/* Pomoč pod poljem; Django seznam pravil za geslo izpiše kot <ul> ob polju. */
-.obrazec .helptext,
-.obrazec form ul:not(.errorlist) {
-  display: block;
-  margin: 0.35rem 0 0;
-  font-size: 0.9rem;
-}
-
-.obrazec form ul:not(.errorlist) {
-  padding-left: 1.2rem;
-}
-
-.errorlist {
-  margin: 0 0 0.5rem;
-  padding: 0;
-  list-style: none;
-  color: var(--napaka);
-  font-weight: 600;
-}
-
-.errorlist.nonfield {
-  margin-bottom: 1.25rem;
-}
-
-.obrazec .obrazec__dodatno {
-  margin-top: 2rem;
-}
-
-/* Sporočila */
+/* ---------- Obvestila ---------- */
 
 .sporocila {
+  display: grid;
+  gap: 0.6rem;
   max-width: var(--sirina);
   margin: 0 auto 1rem;
   padding: 0 1.5rem;
@@ -731,70 +1373,331 @@ a:hover {
 }
 
 .sporocilo {
-  padding: 0.9rem 1.1rem;
-  border-left: 6px solid var(--roza);
-  background: var(--belo);
-  font-weight: 600;
+  position: relative;
+  overflow: hidden;
+  padding: 0.95rem 3rem 0.95rem 1.2rem;
+  border: 1px solid rgba(216, 184, 120, 0.35);
+  border-radius: 0.9rem;
+  background: rgba(36, 26, 44, 0.92);
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
 }
 
 .sporocilo--error {
-  border-left-color: var(--napaka);
-  color: var(--napaka);
+  border-color: rgba(232, 131, 140, 0.6);
 }
 
-/* Noga */
+/* Z JavaScriptom se obvestila spustijo z vrha in plavajo nad stranjo. */
+.js .sporocila {
+  position: fixed;
+  z-index: 50;
+  top: 1rem;
+  left: 50%;
+  width: min(36rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+}
+
+.js .sporocilo {
+  backdrop-filter: blur(12px);
+  animation: spusti 0.7s var(--ease) both;
+}
+
+/* Obvestilo, ki se zapre samo, ima spodaj zlato nit, ki se krajša. */
+.sporocilo.samodejno::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--zlato), var(--zlato-sv));
+  transform-origin: left;
+  animation: odstej 7s linear forwards;
+}
+
+.sporocilo.odhaja {
+  animation: dvigni 0.4s var(--ease) forwards;
+}
+
+.sporocilo__zapri {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dim);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 0.3s, background 0.3s;
+}
+
+.sporocilo__zapri:hover {
+  background: rgba(244, 226, 176, 0.08);
+  color: var(--zlato-sv);
+}
+
+/* ---------- Noga ---------- */
 
 .noga {
-  max-width: var(--sirina);
+  width: min(calc(var(--sirina) - 3rem), calc(100% - 3rem));
   margin: 5rem auto 0;
-  padding: 0 1.5rem;
-  font-size: 0.9rem;
+  padding: 2rem 0 3rem;
+  border-top: 1px solid var(--crta);
+  font-size: 0.88rem;
+  color: var(--dim);
 }
 
 .noga p {
   margin: 0;
-  padding: 1.5rem 0;
-  border-top: var(--crta) solid var(--modra);
 }
 
-/* Ozek zaslon */
+/* ---------- Pojavljanje ob drsenju ---------- */
 
-@media (max-width: 40rem) {
+.js [data-pojav] {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(1.4rem);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease), filter 0.9s var(--ease);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.js [data-pojav].viden {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* ---------- Prehodi med stranmi ---------- */
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: 0.28s var(--ease) both vt-izgini;
+}
+
+::view-transition-new(root) {
+  animation: 0.5s var(--ease) both vt-pojavi;
+}
+
+/* ---------- Animacije ---------- */
+
+@keyframes folija {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@keyframes folija-znova {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@keyframes folija-teci {
+  from { background-position: 100% 0; }
+  to { background-position: -120% 0; }
+}
+
+@keyframes izostri {
+  from { opacity: 0; filter: blur(10px); transform: translateY(0.6rem); }
+}
+
+@keyframes naslov-izostri {
+  from { opacity: 0; filter: blur(14px); letter-spacing: 0.05em; }
+}
+
+@keyframes ura-pojav {
+  from { opacity: 0; transform: scale(0.94) rotate(-6deg); }
+}
+
+@keyframes kazalec {
+  from { transform: rotate(-240deg); }
+  82% { transform: rotate(4deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes zasije {
+  40% { filter: drop-shadow(0 0 6px #f4e2b0); }
+}
+
+@keyframes tik {
+  from { opacity: 0; filter: blur(3px); transform: translateY(-0.35em); }
+}
+
+@keyframes dih {
+  0%, 100% { box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.6), 0 0 0 0 rgba(244, 226, 176, 0), 0 0 24px rgba(244, 226, 176, 0.25); }
+  50% { box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.6), 0 0 0 8px rgba(244, 226, 176, 0.06), 0 0 44px rgba(244, 226, 176, 0.45); }
+}
+
+@keyframes sveca {
+  0% { opacity: 0.12; box-shadow: none; }
+  40% { opacity: 1; box-shadow: 0 0 14px #fff1c8, 0 0 26px rgba(244, 226, 176, 0.7); }
+  100% { opacity: 1; box-shadow: 0 0 8px rgba(244, 226, 176, 0.8); }
+}
+
+@keyframes vstopi {
+  from { opacity: 0; transform: perspective(900px) translateY(2rem) rotateX(28deg) scale(0.96); }
+}
+
+@keyframes blesk {
+  from { transform: translateX(-60%); }
+  to { transform: translateX(60%); }
+}
+
+@keyframes utrip {
+  40% { box-shadow: inset 0 0 0 1px rgba(244, 226, 176, 0.85), 0 30px 70px -26px rgba(244, 226, 176, 0.7); }
+}
+
+@keyframes obrni {
+  from { opacity: 0; transform: perspective(200px) rotateX(-90deg); }
+}
+
+@keyframes caka-kodo {
+  50% { background: rgba(244, 226, 176, 0.28); }
+}
+
+@keyframes zig {
+  from { opacity: 0; filter: blur(2px); transform: rotate(-8deg) scale(2.2); }
+}
+
+@keyframes odhod {
+  to { opacity: 0; filter: blur(2px); transform: translateX(2.5rem) rotate(1.5deg); }
+}
+
+@keyframes utripa {
+  50% { opacity: 0; }
+}
+
+@keyframes vpis {
+  from { color: #fff; transform: translateY(-0.3rem) scale(1.1); }
+}
+
+@keyframes spusti {
+  from { opacity: 0; transform: translateY(-1.2rem) scale(0.97); }
+}
+
+@keyframes odstej {
+  to { transform: scaleX(0); }
+}
+
+@keyframes dvigni {
+  to { opacity: 0; transform: translateY(-1rem); }
+}
+
+@keyframes vt-izgini {
+  to { opacity: 0; filter: blur(6px); }
+}
+
+@keyframes vt-pojavi {
+  from { opacity: 0; filter: blur(6px); }
+}
+
+/* ---------- Telefon ---------- */
+
+@media (max-width: 50rem) {
+  .uvod {
+    grid-template-columns: 1fr;
+    padding-top: 1rem;
+  }
+
+  .ura {
+    grid-row: 1;
+    justify-self: start;
+    max-width: 10rem;
+    margin-bottom: -0.5rem;
+  }
+
   .vecer__povezava {
-    grid-template-columns: 4rem 1fr;
-    gap: 0.5rem 1rem;
-    padding: 1.25rem 0.25rem;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 0.4rem 1.2rem;
+    padding: 1.4rem 0.4rem;
   }
 
   .vecer__dan {
     font-size: 3.4rem;
   }
 
-  .vecer__naslov {
-    font-size: 2rem;
-  }
-
   .vecer__cena {
     grid-column: 2;
-    font-size: 1.5rem;
+    font-size: 1.3rem;
   }
 
-  .znak {
-    font-size: 2.2rem;
+  .dvostolpcno {
+    grid-template-columns: 1fr;
   }
 
-  .rezervacija {
-    padding: 1.25rem 0.25rem;
+  .predogled {
+    position: static;
+    margin-top: 0;
   }
 
-  .rezervacija__desno,
-  .rezervacija__koda {
-    align-items: flex-start;
+  .vstopnica {
+    --rez: 8.8rem;
+  }
+
+  .koda__znak {
+    width: 1.1rem;
+    height: 1.55rem;
+    font-size: 0.9rem;
   }
 }
 
+@media (max-width: 30rem) {
+  .vstopnica {
+    grid-template-columns: 1fr;
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  .vstopnica__odrezek {
+    border-top: 2px dashed rgba(244, 226, 176, 0.4);
+    border-left: 0;
+  }
+
+  .zig {
+    top: 1rem;
+    bottom: auto;
+  }
+
+  .celica {
+    width: 2.2rem;
+    height: 2.9rem;
+  }
+}
+
+/* ---------- Brez gibanja ---------- */
+
 @media (prefers-reduced-motion: reduce) {
-  .gumb:active {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .js [data-pojav] {
+    opacity: 1;
+    filter: none;
     transform: none;
+  }
+
+  .js .tloris .sedez {
+    opacity: 1;
+    box-shadow: 0 0 8px rgba(244, 226, 176, 0.8);
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

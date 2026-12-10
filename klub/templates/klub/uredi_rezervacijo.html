@@ -3,23 +3,27 @@
 {% block title %}Uredi rezervacijo {{ rezervacija.koda }}{% endblock %}
 
 {% block content %}
-<section class="obrazec">
-  <a class="nazaj" href="{% url 'klub:moje_rezervacije' %}">Nazaj na moje rezervacije</a>
+<section class="dvostolpcno">
+  <div class="dvostolpcno__levo">
+    <a class="nazaj" href="{% url 'klub:moje_rezervacije' %}">Nazaj na moje rezervacije</a>
 
-  <h1 class="tisk obrazec__naslov">Uredi rezervacijo</h1>
-  <p class="obrazec__dogodek">
-    <strong>{{ rezervacija.dogodek.naslov }}</strong><br>
-    <time datetime="{{ rezervacija.dogodek.zacetek|date:'c' }}">
-      {{ rezervacija.dogodek.zacetek|date:"l, j. F Y"|capfirst }} ob {{ rezervacija.dogodek.zacetek|date:"H.i" }}
-    </time><br>
-    Koda za vhod: <span class="koda">{{ rezervacija.koda }}</span>
-  </p>
+    <h1 class="stran__naslov">Uredi rezervacijo</h1>
+    <p class="stran__podnaslov">Spremeniš lahko število gostov in opombo.</p>
 
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="gumb">Shrani spremembe</button>
-  </form>
-  <p class="obrazec__dodatno">Mize ni mogoče zamenjati. Če želiš drugo mizo, to rezervacijo prekliči in naredi novo.</p>
+    <form class="obrazec" method="post" data-predogled="vstopnica-{{ rezervacija.koda }}">
+      {% csrf_token %}
+      {% include "klub/_polja.html" %}
+      <button type="submit" class="gumb">Shrani spremembe</button>
+    </form>
+    <p class="opomba">Mize ni mogoče zamenjati. Če želiš drugo mizo, to rezervacijo prekliči in naredi novo.</p>
+
+    <ul id="mize-podatki" hidden>
+      <li data-pk="{{ rezervacija.miza.pk }}" data-oznaka="{{ rezervacija.miza.oznaka }}" data-sedezi="{{ rezervacija.miza.stevilo_sedezev }}"></li>
+    </ul>
+  </div>
+
+  <aside class="predogled" aria-label="Vstopnica" id="vstopnica-{{ rezervacija.koda }}">
+    {% include "klub/_vstopnica.html" with urejanje=True %}
+  </aside>
 </section>
 {% endblock %}

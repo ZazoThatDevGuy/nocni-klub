@@ -4,29 +4,51 @@
 
 {% block content %}
 <section class="uvod">
-  <h1 class="tisk uvod__naslov">Program</h1>
-  <p class="uvod__besedilo">Izberi večer in poglej, katere mize so še proste.</p>
+  <div class="uvod__besedilo">
+    <h1 class="uvod__naslov">Program</h1>
+    <p class="uvod__podnaslov">Izberi večer in rezerviraj mizo, preden jih zmanjka.</p>
+
+    {% with naslednji=dogodki.0 %}
+      {% if naslednji %}
+        <p class="odstevanje">
+          <span class="odstevanje__napis">{{ naslednji.naslov }} se začne čez</span>
+          <span class="odstevanje__cas" data-odstevanje="{{ naslednji.zacetek|date:'c' }}">
+            {{ naslednji.zacetek|date:"l, j. F"|lower }} ob {{ naslednji.zacetek|date:"H.i" }}
+          </span>
+        </p>
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  {# Ura: velik kazalec ob odprtju strani zaniha na polnoč, mali potem šteje sekunde. #}
+  <svg class="ura" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+    <circle class="ura__obroc" cx="100" cy="100" r="97"/>
+    <circle class="ura__minute" cx="100" cy="100" r="90"/>
+    <circle class="ura__ure" cx="100" cy="100" r="88"/>
+    <text class="ura__polnoc" x="100" y="38">XII</text>
+    <line class="ura__kazalec" x1="100" y1="100" x2="100" y2="52"/>
+    <line class="ura__sekunde" data-sekunde x1="100" y1="112" x2="100" y2="16"/>
+    <circle class="ura__os" cx="100" cy="100" r="3.2"/>
+  </svg>
 </section>
 
 {% if dogodki %}
   <ol class="program">
     {% for dogodek in dogodki %}
-      <li class="vecer">
+      <li class="vecer" data-pojav style="--i: {{ forloop.counter0 }}">
         <a class="vecer__povezava" href="{{ dogodek.get_absolute_url }}">
           <time class="vecer__datum" datetime="{{ dogodek.zacetek|date:'c' }}">
             <span class="vecer__dan">{{ dogodek.zacetek|date:"j" }}</span>
             <span class="vecer__mesec">{{ dogodek.zacetek|date:"b" }}</span>
           </time>
           <div class="vecer__vsebina">
-            <p class="vecer__kdaj">{{ dogodek.zacetek|date:"l"|capfirst }} ob {{ dogodek.zacetek|date:"H.i" }}</p>
+            <p class="vecer__kdaj">{{ dogodek.zacetek|date:"l"|lower }} ob {{ dogodek.zacetek|date:"H.i" }}</p>
             <h2 class="vecer__naslov">{{ dogodek.naslov }}</h2>
-            {% if dogodek.izvajalci.all %}
-              <ul class="postava" aria-label="Izvajalci">
-                {% for izvajalec in dogodek.izvajalci.all %}
-                  <li>{{ izvajalec.ime }}</li>
-                {% endfor %}
-              </ul>
-            {% endif %}
+            {% with izvajalci=dogodek.izvajalci.all %}
+              {% if izvajalci %}
+                <p class="vecer__postava">{% for izvajalec in izvajalci %}{{ izvajalec.ime }}{% if not forloop.last %}{% if forloop.revcounter == 2 %} in {% else %}, {% endif %}{% endif %}{% endfor %}</p>
+              {% endif %}
+            {% endwith %}
           </div>
           <p class="vecer__cena">
             {% if dogodek.cena_vstopnice %}{{ dogodek.cena_vstopnice }} €{% else %}Brez vstopnine{% endif %}

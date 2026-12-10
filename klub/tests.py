@@ -468,3 +468,29 @@ class VhodTest(PodatkiZaTeste):
         self.assertNotContains(self.client.get(reverse('klub:program')), reverse('klub:vhod'))
         self.client.force_login(self.osebje)
         self.assertContains(self.client.get(reverse('klub:program')), reverse('klub:vhod'))
+
+
+class IzbiraMizeNaTlorisuTest(PodatkiZaTeste):
+    """Klik na mizo na strani dogodka odpre obrazec, v katerem je ta miza že izbrana."""
+
+    def obrazec(self, miza):
+        self.client.force_login(self.gost)
+        url = reverse('klub:rezerviraj', args=[self.dogodek.pk])
+        return self.client.get(f'{url}?miza={miza}')
+
+    def test_miza_iz_povezave_je_ze_izbrana(self):
+        odgovor = self.obrazec(self.vip.pk)
+        self.assertEqual(odgovor.context['form'].initial.get('miza'), self.vip.pk)
+
+    def test_zasedena_ali_neveljavna_miza_ni_izbrana(self):
+        drugi = User.objects.create_user('drugi', password='geslo-za-teste-123')
+        Rezervacija.objects.create(uporabnik=drugi, dogodek=self.dogodek, miza=self.vip)
+
+        for vrednost in [self.vip.pk, 9999, 'abc']:
+            odgovor = self.obrazec(vrednost)
+            self.assertIsNone(odgovor.context['form'].initial.get('miza'), vrednost)
+
+    def test_mize_na_strani_dogodka_vodijo_na_obrazec(self):
+        odgovor = self.client.get(self.dogodek.get_absolute_url())
+        url = reverse('klub:rezerviraj', args=[self.dogodek.pk])
+        self.assertContains(odgovor, f'{url}?miza={self.vip.pk}')
