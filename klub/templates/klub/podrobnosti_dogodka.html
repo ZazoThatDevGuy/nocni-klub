@@ -62,7 +62,12 @@
         {% endfor %}
       </ul>
     {% endfor %}
-    {# Z3 (#5): sem pride gumb »Rezerviraj mizo« za prijavljene uporabnike. #}
+    <p class="mize__akcija">
+      <a class="gumb" href="{% url 'klub:rezerviraj' dogodek.pk %}">Rezerviraj mizo</a>
+      {% if not user.is_authenticated %}
+        <span class="mize__opomba">Za rezervacijo je potrebna prijava.</span>
+      {% endif %}
+    </p>
   {% else %}
     <p class="prazno">Za ta večer so vse mize že rezervirane. Vstop brez rezervacije je mogoč do zapolnitve kapacitete.</p>
   {% endif %}

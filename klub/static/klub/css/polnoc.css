@@ -384,6 +384,18 @@ a:hover {
   font-size: 0.95rem;
 }
 
+.mize__akcija {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin: 2.5rem 0 0;
+}
+
+.mize__opomba {
+  font-size: 0.95rem;
+}
+
 /* Gumbi in obrazci */
 
 .gumb {
@@ -444,6 +456,15 @@ a:hover {
 
 .obrazec p {
   margin: 0 0 1.25rem;
+}
+
+.obrazec .nazaj {
+  margin-bottom: 0;
+}
+
+.obrazec .obrazec__dogodek {
+  margin-bottom: 2rem;
+  font-size: 1.1rem;
 }
 
 .obrazec label {
