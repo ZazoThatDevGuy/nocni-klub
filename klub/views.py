@@ -1,8 +1,10 @@
 from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -145,3 +147,45 @@ def registracija(request):
         form = UserCreationForm()
 
     return render(request, 'registration/registracija.html', {'form': form})
+
+
+# Osebje brez pravic gre na našo prijavo, ki pove, da račun nima dostopa.
+samo_osebje = staff_member_required(login_url='login')
+
+
+@samo_osebje
+def vhod(request):
+    """Z6: varnostnik vpiše kodo z gostove rezervacije."""
+    koda = request.GET.get('koda', '').strip().upper()
+    rezervacija = None
+    if koda:
+        rezervacija = (
+            Rezervacija.objects.select_related('dogodek', 'miza', 'uporabnik')
+            .filter(koda=koda)
+            .first()
+        )
+    return render(request, 'klub/vhod.html', {'koda': koda, 'rezervacija': rezervacija})
+
+
+@samo_osebje
+@require_POST
+def vhod_oznaci(request, pk):
+    """Z6: potrditev rezervacije ali prihod gosta. Prihod rezervacijo tudi potrdi."""
+    rezervacija = get_object_or_404(Rezervacija, pk=pk)
+    akcija = request.POST.get('akcija')
+
+    if not rezervacija.je_aktivna:
+        messages.error(
+            request, f'Rezervacija je {rezervacija.get_status_display().lower()}, zato je ni mogoče spremeniti.'
+        )
+    elif akcija == 'potrdi':
+        rezervacija.status = Rezervacija.Status.POTRJENA
+        rezervacija.save(update_fields=['status'])
+        messages.success(request, f'Rezervacija {rezervacija.koda} je potrjena.')
+    elif akcija == 'prihod' and rezervacija.prihod is None:
+        rezervacija.prihod = timezone.now()
+        rezervacija.status = Rezervacija.Status.POTRJENA
+        rezervacija.save(update_fields=['prihod', 'status'])
+        messages.success(request, f'Prihod za {rezervacija.koda} je označen.')
+
+    return redirect(f"{reverse('klub:vhod')}?koda={rezervacija.koda}")

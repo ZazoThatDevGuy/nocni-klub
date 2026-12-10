@@ -18,6 +18,7 @@
     <nav class="meni" aria-label="Glavni meni">
       <a href="{% url 'klub:program' %}">Program</a>
       {% if user.is_staff %}
+        <a href="{% url 'klub:vhod' %}">Vhod</a>
         <a href="{% url 'admin:index' %}">Administracija</a>
       {% endif %}
       {% if user.is_authenticated %}
