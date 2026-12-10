@@ -132,6 +132,9 @@ class Rezervacija(models.Model):
         'koda za vhod', max_length=6, unique=True, default=nova_koda, editable=False
     )
     ustvarjena = models.DateTimeField('ustvarjena', auto_now_add=True)
+    prihod = models.DateTimeField(
+        'prihod', null=True, blank=True, help_text='Kdaj je gost prišel. Označi varnostnik na vhodu.'
+    )
 
     class Meta:
         verbose_name = 'rezervacija'

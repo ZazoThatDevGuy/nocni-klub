@@ -374,3 +374,97 @@ class MojeRezervacijeTest(PodatkiZaTeste):
         self.rezervacija.refresh_from_db()
         self.assertEqual(self.rezervacija.stevilo_gostov, 2)
         self.assertEqual(self.rezervacija.status, Rezervacija.Status.CAKA)
+
+
+class VhodTest(PodatkiZaTeste):
+    """Z6 (#8): varnostnik na vhodu poišče rezervacijo po kodi in označi prihod."""
+
+    def setUp(self):
+        self.rezervacija = Rezervacija.objects.create(
+            uporabnik=self.gost, dogodek=self.dogodek, miza=self.miza, stevilo_gostov=3
+        )
+        self.osebje = User.objects.create_user('varnostnik', password='geslo-za-teste-123', is_staff=True)
+
+    def isci(self, koda):
+        return self.client.get(reverse('klub:vhod'), {'koda': koda})
+
+    def oznaci(self, akcija, rezervacija=None):
+        rezervacija = rezervacija or self.rezervacija
+        return self.client.post(
+            reverse('klub:vhod_oznaci', args=[rezervacija.pk]), {'akcija': akcija}
+        )
+
+    def test_neprijavljen_uporabnik_gre_na_prijavo(self):
+        url = reverse('klub:vhod')
+        self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
+
+    def test_uporabnik_brez_pravic_osebja_ne_pride_na_stran(self):
+        self.client.force_login(self.gost)
+        url = reverse('klub:vhod')
+        self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
+
+    def test_gost_ne_more_oznaciti_prihoda(self):
+        self.client.force_login(self.gost)
+        odgovor = self.oznaci('prihod')
+        self.assertEqual(odgovor.status_code, 302)
+        self.assertTrue(odgovor['Location'].startswith(reverse('login')))
+        self.rezervacija.refresh_from_db()
+        self.assertIsNone(self.rezervacija.prihod)
+
+    def test_osebje_najde_rezervacijo_po_kodi(self):
+        self.client.force_login(self.osebje)
+        # Varnostnik kodo pogosto vpiše z malimi črkami ali s presledkom.
+        odgovor = self.isci(f' {self.rezervacija.koda.lower()} ')
+
+        self.assertEqual(odgovor.context['rezervacija'], self.rezervacija)
+        self.assertContains(odgovor, 'gost')
+        self.assertContains(odgovor, 'Šank 1')
+        self.assertContains(odgovor, 'Polnočni petek')
+
+    def test_neznana_koda_pove_da_rezervacije_ni(self):
+        self.client.force_login(self.osebje)
+        odgovor = self.isci('ZZZZZZ')
+        self.assertIsNone(odgovor.context['rezervacija'])
+        self.assertContains(odgovor, 'Rezervacije s kodo ZZZZZZ ni.')
+
+    def test_osebje_potrdi_rezervacijo(self):
+        self.client.force_login(self.osebje)
+        odgovor = self.oznaci('potrdi')
+
+        self.assertRedirects(
+            odgovor, f"{reverse('klub:vhod')}?koda={self.rezervacija.koda}", fetch_redirect_response=False
+        )
+        self.rezervacija.refresh_from_db()
+        self.assertEqual(self.rezervacija.status, Rezervacija.Status.POTRJENA)
+
+    def test_prihod_zapise_uro_in_rezervacijo_potrdi(self):
+        self.client.force_login(self.osebje)
+        self.oznaci('prihod')
+
+        self.rezervacija.refresh_from_db()
+        self.assertIsNotNone(self.rezervacija.prihod)
+        self.assertEqual(self.rezervacija.status, Rezervacija.Status.POTRJENA)
+        ura = timezone.localtime(self.rezervacija.prihod).strftime('%H.%M')
+        self.assertContains(self.isci(self.rezervacija.koda), f'Prihod ob {ura}')
+
+    def test_gumba_delata_samo_prek_post(self):
+        self.client.force_login(self.osebje)
+        odgovor = self.client.get(reverse('klub:vhod_oznaci', args=[self.rezervacija.pk]))
+        self.assertEqual(odgovor.status_code, 405)
+
+    def test_preklicani_rezervaciji_prihoda_ni_mogoce_oznaciti(self):
+        self.rezervacija.status = Rezervacija.Status.PREKLICANA
+        self.rezervacija.save()
+        self.client.force_login(self.osebje)
+
+        self.oznaci('prihod')
+
+        self.rezervacija.refresh_from_db()
+        self.assertIsNone(self.rezervacija.prihod)
+        self.assertEqual(self.rezervacija.status, Rezervacija.Status.PREKLICANA)
+
+    def test_povezava_vhod_je_v_glavi_samo_za_osebje(self):
+        self.client.force_login(self.gost)
+        self.assertNotContains(self.client.get(reverse('klub:program')), reverse('klub:vhod'))
+        self.client.force_login(self.osebje)
+        self.assertContains(self.client.get(reverse('klub:program')), reverse('klub:vhod'))

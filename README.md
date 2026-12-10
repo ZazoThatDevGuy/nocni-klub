@@ -9,7 +9,7 @@ Kaj gre v prvo različico (MSP), kako je sestavljen podatkovni model in vse upor
 | Ime | GitHub | Prispevki |
 |-----|--------|-----------|
 | Andraž Krmelj | @ZazoThatDevGuy | Postavitev projekta in zapis MSP (#1), podatkovni model in administracija (#10), program dogodkov in videz strani (#11), registracija in prijava (#12) |
-| Herman Dečman | @Hermanikkk | Načrt: pregled PR-jev iz sprinta 1, v sprintu 2 pa rezervacija mize (#5), moje rezervacije (#6) in testi (#7) |
+| Herman Dečman | @Hermanikkk | Pregled in združitev PR-jev iz sprinta 1 (#10, #11, #12, #13), rezervacija mize (#14), moje rezervacije (#15), testi in preverjanje s popravkoma napak #16 in #17 (#18), vhod za osebje (#19) |
 
 ### Vloge
 
@@ -62,15 +62,17 @@ Po sprintu 1, ko so združeni #10, #11 in #12, deluje tole:
 - administracija za dogodke, izvajalce, mize in rezervacije, kjer osebje rezervacije tudi potrjuje ali zavrača,
 - ukaz `napolni_demo` za testne podatke.
 
-V sprintu 2 je prišlo še tole:
+V sprintu 2, ko so združeni #14, #15, #18 in #19, je prišlo še tole:
 
 - rezervacija proste mize za prijavljene goste, s kodo za vhod (#5),
 - Moje rezervacije, kjer gost rezervacijo uredi ali prekliče (#6),
-- avtomatski testi in pravila za rezervacije, ki veljajo tudi v administraciji (#7).
+- avtomatski testi in pravila za rezervacije, ki veljajo tudi v administraciji (#7),
+- stran Vhod za osebje, kjer varnostnik poišče rezervacijo po kodi, jo potrdi in označi prihod gosta (#8).
 
 ## Znane omejitve
 
 - Pri urejanju rezervacije mize ni mogoče zamenjati. Gost mora rezervacijo preklicati in narediti novo.
+- Stran Vhod ne opozori, če je rezervacija za drug večer. Varnostnik mora sam pogledati datum dogodka na kartici.
 - Plačila ni, potrdila rezervacije po e-pošti tudi ne.
 - Pozabljenega gesla ni mogoče ponastaviti.
 - Kapaciteta dogodka je samo podatek na strani. Aplikacija ne šteje, koliko ljudi je že notri.
@@ -102,7 +104,7 @@ Testi so v `klub/tests.py`. Zaženeš jih z:
 python manage.py test
 ```
 
-Testov je 36 in vsi uspejo. Pokrivajo program dogodkov, uporabniški račun, kodo za vhod in proste mize, rezervacijo mize, moje rezervacije in pravila za rezervacije v administraciji.
+Testov je 46 in vsi uspejo. Pokrivajo program dogodkov, uporabniški račun, kodo za vhod in proste mize, rezervacijo mize, moje rezervacije, pravila za rezervacije v administraciji in stran Vhod.
 
 Testi za kodo iz sprinta 1 so nastali, ko je bila koda že narejena, zato pri prvem zagonu niso mogli pasti. Da res kaj preverjajo, je bilo preizkušeno tako, da je bila koda za hip namenoma pokvarjena. Brez filtra `objavljen` v programu, s statusom zavrnjena med aktivnimi in brez prijave po registraciji je vsakič padel pravi test.
 
@@ -134,6 +136,11 @@ Preizkusi iz sprinta 1 so bili samo ročni. V sprintu 2 je bila ročno preizkuš
 | Dvojna rezervacija iste mize v administraciji | Herman Dečman | Napaka, rezervacija se ne shrani | Shranila se je, tudi z 20 gosti pri mizi s 6 sedeži. Napaka #16, pravili sta zdaj v `Rezervacija.clean()`. Ponovni preizkus v redu. |
 | Negativno število gostov | Herman Dečman | Napaka, da mora biti vsaj 1 gost | Napaka je pisala, da mora biti vsaj 0. Napaka #17, popravek v obrazcu. Ponovni preizkus v redu. |
 | Shranjevanje dogodka z rezervacijami v administraciji | Herman Dečman | Rezervacija ne zasede mize sama sebi | Shrani se brez napake |
+| Vhod kot navaden uporabnik | Herman Dečman | Prijava z obvestilom, da račun nima dostopa | Tako je |
+| Vhod: koda z malimi črkami | Herman Dečman | Najde rezervacijo | Najde jo |
+| Vhod: Gost je prišel | Herman Dečman | Ura prihoda, status potrjena, gumbov ni več | Tako je. Prazen obrazec je pod uro pustil prazen prostor, popravljeno v predlogi. |
+| Vhod: preklicana rezervacija in neznana koda | Herman Dečman | Brez gumbov oziroma sporočilo, da kode ni | Tako je |
+| Vhod na telefonu (390 px) | Herman Dečman | Nič se ne prekriva | V redu |
 
 ## Ideje za naslednjo različico
 
