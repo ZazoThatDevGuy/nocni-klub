@@ -52,7 +52,9 @@ class DogodekAdmin(admin.ModelAdmin):
 
 @admin.register(Rezervacija)
 class RezervacijaAdmin(admin.ModelAdmin):
-    list_display = ['koda', 'dogodek', 'miza', 'uporabnik', 'stevilo_gostov', 'status', 'ustvarjena']
+    list_display = [
+        'koda', 'dogodek', 'miza', 'uporabnik', 'stevilo_gostov', 'status', 'ustvarjena', 'prihod'
+    ]
     list_filter = ['status', 'dogodek']
     search_fields = ['koda', 'uporabnik__username']
     readonly_fields = ['koda', 'ustvarjena']
