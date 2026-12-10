@@ -35,9 +35,12 @@ Potem namesti odvisnosti in zaženi strežnik:
 ```bash
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py createsuperuser
+python manage.py napolni_demo      # testni podatki
+python manage.py createsuperuser   # račun za administracijo
 python manage.py runserver
 ```
+
+Ukaz `napolni_demo` lahko zaženeš večkrat. Datume dogodkov vsakič postavi od naslednjega petka naprej.
 
 Stran je potem na <http://127.0.0.1:8000/>, administracija pa na <http://127.0.0.1:8000/admin/>.
 
