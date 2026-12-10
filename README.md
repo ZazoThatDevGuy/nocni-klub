@@ -9,7 +9,7 @@ Kaj gre v prvo različico (MSP), kako je sestavljen podatkovni model in vse upor
 | Ime | GitHub | Prispevki |
 |-----|--------|-----------|
 | Andraž Krmelj | @ZazoThatDevGuy | Postavitev projekta in zapis MSP (#1), podatkovni model in administracija (#10), program dogodkov in videz strani (#11), registracija in prijava (#12) |
-| Herman Dečman | ______ | Načrt: pregled PR-jev iz sprinta 1, v sprintu 2 pa rezervacija mize (#5), moje rezervacije (#6) in testi (#7) |
+| Herman Dečman | @Hermanikkk | Načrt: pregled PR-jev iz sprinta 1, v sprintu 2 pa rezervacija mize (#5), moje rezervacije (#6) in testi (#7) |
 
 ### Vloge
 
