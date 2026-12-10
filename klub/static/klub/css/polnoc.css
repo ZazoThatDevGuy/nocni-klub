@@ -120,6 +120,15 @@ a:hover {
   display: inline;
 }
 
+.meni .gumb--tih {
+  text-decoration: none;
+}
+
+.meni .gumb--tih:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--roza);
+}
+
 /* Vsebina */
 
 .vsebina {
@@ -415,6 +424,11 @@ a:hover {
   text-decoration-color: var(--roza);
 }
 
+.gumb--tih:active {
+  transform: none;
+  box-shadow: none;
+}
+
 .obrazec {
   max-width: 26rem;
   padding: 1rem 0 2rem;
@@ -450,14 +464,15 @@ a:hover {
   font: inherit;
 }
 
+/* Pomoč pod poljem; Django seznam pravil za geslo izpiše kot <ul> ob polju. */
 .obrazec .helptext,
-.obrazec .helptext ul {
+.obrazec form ul:not(.errorlist) {
   display: block;
-  margin-top: 0.35rem;
+  margin: 0.35rem 0 0;
   font-size: 0.9rem;
 }
 
-.obrazec .helptext ul {
+.obrazec form ul:not(.errorlist) {
   padding-left: 1.2rem;
 }
 
@@ -469,8 +484,12 @@ a:hover {
   font-weight: 600;
 }
 
-.obrazec__dodatno {
-  margin-top: 1.5rem;
+.errorlist.nonfield {
+  margin-bottom: 1.25rem;
+}
+
+.obrazec .obrazec__dodatno {
+  margin-top: 2rem;
 }
 
 /* Sporočila */
