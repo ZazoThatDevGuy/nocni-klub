@@ -62,11 +62,15 @@ Po sprintu 1, ko so združeni #10, #11 in #12, deluje tole:
 - administracija za dogodke, izvajalce, mize in rezervacije, kjer osebje rezervacije tudi potrjuje ali zavrača,
 - ukaz `napolni_demo` za testne podatke.
 
-Gost mize prek strani še ne more rezervirati. To pride v sprintu 2 (#5 in #6).
+V sprintu 2 je prišlo še tole:
+
+- rezervacija proste mize za prijavljene goste, s kodo za vhod (#5),
+- Moje rezervacije, kjer gost rezervacijo uredi ali prekliče (#6),
+- avtomatski testi in pravila za rezervacije, ki veljajo tudi v administraciji (#7).
 
 ## Znane omejitve
 
-- Dokler nista narejena #5 in #6, rezervacije vnaša samo osebje v administraciji.
+- Pri urejanju rezervacije mize ni mogoče zamenjati. Gost mora rezervacijo preklicati in narediti novo.
 - Plačila ni, potrdila rezervacije po e-pošti tudi ne.
 - Pozabljenega gesla ni mogoče ponastaviti.
 - Kapaciteta dogodka je samo podatek na strani. Aplikacija ne šteje, koliko ljudi je že notri.
@@ -90,7 +94,21 @@ Dogovor za sprint 2: preden kdo začne novo nalogo, posodobi `main` in šele iz 
 
 ## Preverjanje
 
-Preizkusi iz sprinta 1 so bili ročni. Avtomatski testi pridejo v sprintu 2 (#7).
+### Avtomatski testi
+
+Testi so v `klub/tests.py`. Zaženeš jih z:
+
+```bash
+python manage.py test
+```
+
+Testov je 36 in vsi uspejo. Pokrivajo program dogodkov, uporabniški račun, kodo za vhod in proste mize, rezervacijo mize, moje rezervacije in pravila za rezervacije v administraciji.
+
+Testi za kodo iz sprinta 1 so nastali, ko je bila koda že narejena, zato pri prvem zagonu niso mogli pasti. Da res kaj preverjajo, je bilo preizkušeno tako, da je bila koda za hip namenoma pokvarjena. Brez filtra `objavljen` v programu, s statusom zavrnjena med aktivnimi in brez prijave po registraciji je vsakič padel pravi test.
+
+### Ročni preizkusi
+
+Preizkusi iz sprinta 1 so bili samo ročni. V sprintu 2 je bila ročno preizkušena še cela pot gosta (registracija, rezervacija, urejanje in preklic) in administracija.
 
 | Preizkus | Kdo | Pričakovano | Dejansko |
 |----------|-----|-------------|----------|
@@ -103,6 +121,19 @@ Preizkusi iz sprinta 1 so bili ročni. Avtomatski testi pridejo v sprintu 2 (#7)
 | Akcija Potrdi v administraciji | Andraž Krmelj | Status rezervacije je potrjena | Potrjena |
 | Videz strani Program | Andraž Krmelj | Naslov in besedilo pod njim se ne prekrivata | Črka g v naslovu je prekrivala besedilo. Po večjem razmiku je ponovni pregled v redu. |
 | Ime meseca v programu | Andraž Krmelj | Mesec z malo začetnico (dec) | Izpisal se je Dec. Popravek v CSS, ponovni pregled v redu. |
+| Neprijavljen klikne Rezerviraj mizo | Herman Dečman | Prijava, potem nazaj na obrazec | Preusmeri na prijavo, po prijavi vrne na obrazec |
+| Rezervacija z več gosti, kot je sedežev (Šank 3, 5 gostov) | Herman Dečman | Napaka, nič se ne shrani | »Za mizo Šank 3 je največ 2 gostov.«, rezervacije ni |
+| Uspešna rezervacija | Herman Dečman | Gost vidi kodo, status čaka | Sporočilo s kodo, v Mojih rezervacijah status Čaka na potrditev |
+| Rezervirana miza na strani dogodka | Herman Dečman | Ni več med prostimi | Ni več med prostimi |
+| Moje rezervacije z dvema računoma | Herman Dečman | Vsak vidi samo svoje | Vsak vidi samo svoje |
+| Urejanje z več gosti, kot je sedežev | Herman Dečman | Napaka, rezervacija ostane ista | Napaka, miza je zaklenjena, nič se ne spremeni |
+| Urejanje števila gostov in opombe | Herman Dečman | Spremembe se shranijo | Shranjeno, sporočilo o posodobitvi |
+| Preklic | Herman Dečman | Status preklicana, miza spet prosta | Preklicana, miza je spet med prostimi |
+| Tuja rezervacija (`/rezervacije/1/uredi/` kot drug uporabnik) | Herman Dečman | 404 | 404 |
+| Moje rezervacije na telefonu (390 px) | Herman Dečman | Nič se ne prekriva | V redu |
+| Dvojna rezervacija iste mize v administraciji | Herman Dečman | Napaka, rezervacija se ne shrani | Shranila se je, tudi z 20 gosti pri mizi s 6 sedeži. Napaka #16, pravili sta zdaj v `Rezervacija.clean()`. Ponovni preizkus v redu. |
+| Negativno število gostov | Herman Dečman | Napaka, da mora biti vsaj 1 gost | Napaka je pisala, da mora biti vsaj 0. Napaka #17, popravek v obrazcu. Ponovni preizkus v redu. |
+| Shranjevanje dogodka z rezervacijami v administraciji | Herman Dečman | Rezervacija ne zasede mize sama sebi | Shrani se brez napake |
 
 ## Ideje za naslednjo različico
 
