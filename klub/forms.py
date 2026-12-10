@@ -1,10 +1,10 @@
 from django import forms
 
-from .models import Rezervacija
+from .models import Miza, Rezervacija
 
 
 class RezervacijaForm(forms.ModelForm):
-    """Z3 (#5): obrazec za rezervacijo mize na izbranem dogodku."""
+    """Z3 (#5) in Z4 (#6): obrazec za novo rezervacijo in za urejanje obstoječe."""
 
     class Meta:
         model = Rezervacija
@@ -13,12 +13,18 @@ class RezervacijaForm(forms.ModelForm):
             'opomba': forms.TextInput(attrs={'placeholder': 'npr. rojstni dan, pridemo ob polnoči'}),
         }
 
-    def __init__(self, *args, dogodek, **kwargs):
+    def __init__(self, *args, dogodek=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.dogodek = dogodek
-        # V izbiri so samo mize, ki za ta dogodek še nimajo aktivne rezervacije.
-        # Zato obrazec zasedene mize ne sprejme niti, če jo kdo pošlje mimo seznama.
-        self.fields['miza'].queryset = dogodek.proste_mize()
+        self.dogodek = dogodek or self.instance.dogodek
+
+        if self.instance.pk:
+            # Pri urejanju miza ostane ista, spremeni se lahko samo število gostov in opomba.
+            self.fields['miza'].queryset = Miza.objects.filter(pk=self.instance.miza_id)
+            self.fields['miza'].disabled = True
+        else:
+            # V izbiri so samo mize, ki za ta dogodek še nimajo aktivne rezervacije.
+            # Zato obrazec zasedene mize ne sprejme niti, če jo kdo pošlje mimo seznama.
+            self.fields['miza'].queryset = self.dogodek.proste_mize()
         self.fields['miza'].empty_label = 'Izberi mizo'
         self.fields['miza'].error_messages['invalid_choice'] = (
             'Ta miza za ta večer ni več prosta. Izberi drugo.'
