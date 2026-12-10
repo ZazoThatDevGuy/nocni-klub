@@ -21,7 +21,7 @@
         <a href="{% url 'admin:index' %}">Administracija</a>
       {% endif %}
       {% if user.is_authenticated %}
-        {# Z4 (#6): sem pride povezava »Moje rezervacije«. #}
+        <a href="{% url 'klub:moje_rezervacije' %}">Moje rezervacije</a>
         <span class="meni__uporabnik">{{ user.username }}</span>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}

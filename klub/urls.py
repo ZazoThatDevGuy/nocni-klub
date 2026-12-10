@@ -8,5 +8,8 @@ urlpatterns = [
     path('', views.seznam_dogodkov, name='program'),
     path('dogodki/<int:pk>/', views.podrobnosti_dogodka, name='dogodek'),
     path('dogodki/<int:pk>/rezerviraj/', views.nova_rezervacija, name='rezerviraj'),
+    path('rezervacije/', views.moje_rezervacije, name='moje_rezervacije'),
+    path('rezervacije/<int:pk>/uredi/', views.uredi_rezervacijo, name='uredi_rezervacijo'),
+    path('rezervacije/<int:pk>/preklici/', views.preklici_rezervacijo, name='preklici_rezervacijo'),
     path('racun/registracija/', views.registracija, name='registracija'),
 ]
