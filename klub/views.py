@@ -1,4 +1,7 @@
-from django.shortcuts import get_object_or_404, render
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.forms import UserCreationForm
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .models import Dogodek, Miza
@@ -34,3 +37,21 @@ def podrobnosti_dogodka(request, pk):
     return render(
         request, 'klub/podrobnosti_dogodka.html', {'dogodek': dogodek, 'cone': cone}
     )
+
+
+def registracija(request):
+    """Z2: nov uporabnik ustvari račun in je takoj prijavljen."""
+    if request.user.is_authenticated:
+        return redirect('klub:program')
+
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            uporabnik = form.save()
+            login(request, uporabnik)
+            messages.success(request, 'Račun je ustvarjen. Zdaj lahko rezerviraš mizo.')
+            return redirect('klub:program')
+    else:
+        form = UserCreationForm()
+
+    return render(request, 'registration/registracija.html', {'form': form})
