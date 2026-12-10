@@ -1,0 +1,18 @@
+{% extends "klub/base.html" %}
+
+{% block title %}Ustvari račun{% endblock %}
+
+{% block content %}
+<section class="obrazec">
+  <h1 class="tisk obrazec__naslov">Ustvari račun</h1>
+  <p>Z računom lahko rezerviraš mizo in urejaš svoje rezervacije.</p>
+
+  <form method="post" action="{% url 'klub:registracija' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="gumb">Ustvari račun</button>
+  </form>
+
+  <p class="obrazec__dodatno">Že imaš račun? <a href="{% url 'login' %}">Prijavi se</a></p>
+</section>
+{% endblock %}

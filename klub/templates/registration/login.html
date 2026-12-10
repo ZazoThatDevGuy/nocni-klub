@@ -1,0 +1,24 @@
+{% extends "klub/base.html" %}
+
+{% block title %}Prijava{% endblock %}
+
+{% block content %}
+<section class="obrazec">
+  <h1 class="tisk obrazec__naslov">Prijava</h1>
+
+  {% if next and user.is_authenticated %}
+    <p>Tvoj račun nima dostopa do te strani. Prijavi se z računom, ki ima dostop.</p>
+  {% elif next %}
+    <p>Za nadaljevanje se prijavi.</p>
+  {% endif %}
+
+  <form method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="gumb">Prijavi se</button>
+  </form>
+
+  <p class="obrazec__dodatno">Še nimaš računa? <a href="{% url 'klub:registracija' %}">Ustvari račun</a></p>
+</section>
+{% endblock %}

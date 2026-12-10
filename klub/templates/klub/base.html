@@ -20,6 +20,17 @@
       {% if user.is_staff %}
         <a href="{% url 'admin:index' %}">Administracija</a>
       {% endif %}
+      {% if user.is_authenticated %}
+        {# Z4 (#6): sem pride povezava »Moje rezervacije«. #}
+        <span class="meni__uporabnik">{{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="gumb gumb--tih">Odjava</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}?next={{ request.path|urlencode }}">Prijava</a>
+        <a href="{% url 'klub:registracija' %}">Registracija</a>
+      {% endif %}
     </nav>
   </header>
 
