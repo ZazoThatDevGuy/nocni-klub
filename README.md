@@ -8,7 +8,7 @@ Kaj gre v prvo različico (MSP), kako je sestavljen podatkovni model in vse upor
 
 | Ime | GitHub | Prispevki |
 |-----|--------|-----------|
-| Andraž Krmelj | @ZazoThatDevGuy | Postavitev projekta in zapis MSP (#1), podatkovni model in administracija (#10), program dogodkov in videz strani (#11), registracija in prijava (#12) |
+| Andraž Krmelj | @ZazoThatDevGuy | Postavitev projekta in zapis MSP (#1), podatkovni model in administracija (#10), program dogodkov in videz strani (#11), registracija in prijava (#12), dokumentacija po sprintu 1 (#13), prenova videza in izbira mize s klikom (#21), poročilo |
 | Herman Dečman | @Hermanikkk | Pregled in združitev PR-jev iz sprinta 1 (#10, #11, #12, #13), rezervacija mize (#14), moje rezervacije (#15), testi in preverjanje s popravkoma napak #16 in #17 (#18), vhod za osebje (#19) |
 
 ### Vloge
@@ -69,6 +69,8 @@ V sprintu 2, ko so združeni #14, #15, #18 in #19, je prišlo še tole:
 - avtomatski testi in pravila za rezervacije, ki veljajo tudi v administraciji (#7),
 - stran Vhod za osebje, kjer varnostnik poišče rezervacijo po kodi, jo potrdi in označi prihod gosta (#8).
 
+Na koncu sprinta 2 je s #21 prišel še nov videz strani z animacijami (#20). Klik na mizo na strani dogodka zdaj odpre obrazec, v katerem je ta miza že izbrana. Kdor ima v sistemu izklopljene animacije, dobi stran brez gibanja.
+
 ## Znane omejitve
 
 - Pri urejanju rezervacije mize ni mogoče zamenjati. Gost mora rezervacijo preklicati in narediti novo.
@@ -82,7 +84,7 @@ V sprintu 2, ko so združeni #14, #15, #18 in #19, je prišlo še tole:
 
 Naloge so v zavihku Issues, tabla Kanban pa je na <https://github.com/users/ZazoThatDevGuy/projects/1>. Stolpci na tabli so Backlog, Za narediti, V delu, V pregledu in Končano. Vsak sprint ima svoj milestone (Sprint 1 in Sprint 2).
 
-Za vsako nalogo se odpre svoja veja `feature/...`. V `main` gre koda samo prek pull requesta, ki ga pregleda in združi drugi član ekipe, ne tisti, ki je kodo napisal.
+Za vsako nalogo se odpre svoja veja `feature/...`. V `main` gre koda samo prek pull requesta, ki ga pregleda in združi drugi član ekipe, ne tisti, ki je kodo napisal. V sprintu 2 se to pravilo ni izšlo, več o tem v retrospektivi po sprintu 2.
 
 ### Retrospektiva po sprintu 1 (10. 12. 2026)
 
@@ -94,6 +96,16 @@ Druga stvar so PR-ji iz sprinta 1. Vsak rabi kodo prejšnjega, zato so zloženi 
 
 Dogovor za sprint 2: preden kdo začne novo nalogo, posodobi `main` in šele iz njega naredi novo vejo. Če nova naloga rabi kodo iz odprtega PR-ja, najprej pregledava in združiva tisti PR.
 
+### Retrospektiva po sprintu 2 (10. 12. 2026)
+
+Dobro se je obneslo preverjanje. Testi in ročni preizkusi so našli dve napaki, ki ju pri pisanju kode ni nihče opazil. Administracija je dovolila dvojno rezervacijo iste mize (#16), obrazec pa je pri negativnem številu gostov napisal napačno spodnjo mejo (#17). Za vsako je nastal issue z oznako `napaka`, popravek pa ima test, ki pred popravkom pade. Razdelek Kako preveriti v opisu PR-ja je bil tudi tokrat uporaben.
+
+Dogovora iz sprinta 1 se sprint 2 ni držal. PR-ji #14, #15, #18 in #19 so spet zloženi drug na drugega, ker je vsaka naloga rabila kodo iz prejšnjega odprtega PR-ja. Dodatna naloga #8 se je začela, preden so bili #5, #6 in #7 zaprti, čeprav issue pravi drugače. Prenova videza (#21) je zato morala čakati, da so bili vsi štirje združeni.
+
+Večja težava je pregled. Noben PR iz sprinta 2 ni dobil pregleda na GitHubu: #14, #15, #18 in #19 je združil kar račun, ki jih je odprl, #21 prav tako. To je v nasprotju s pravilom iz razdelka Potek dela.
+
+Dogovor za naprej: nova naloga, ki rabi kodo iz drugega PR-ja, se začne šele, ko je tisti PR združen v `main`. PR združi samo nekdo, ki ga ni odprl, in v pregledu zapiše, kaj je preizkusil.
+
 ## Preverjanje
 
 ### Avtomatski testi
@@ -104,7 +116,7 @@ Testi so v `klub/tests.py`. Zaženeš jih z:
 python manage.py test
 ```
 
-Testov je 46 in vsi uspejo. Pokrivajo program dogodkov, uporabniški račun, kodo za vhod in proste mize, rezervacijo mize, moje rezervacije, pravila za rezervacije v administraciji in stran Vhod.
+Testov je 49 in vsi uspejo. Pokrivajo program dogodkov, uporabniški račun, kodo za vhod in proste mize, rezervacijo mize, moje rezervacije, pravila za rezervacije v administraciji, stran Vhod in izbiro mize s klikom na tlorisu.
 
 Testi za kodo iz sprinta 1 so nastali, ko je bila koda že narejena, zato pri prvem zagonu niso mogli pasti. Da res kaj preverjajo, je bilo preizkušeno tako, da je bila koda za hip namenoma pokvarjena. Brez filtra `objavljen` v programu, s statusom zavrnjena med aktivnimi in brez prijave po registraciji je vsakič padel pravi test.
 
@@ -141,10 +153,17 @@ Preizkusi iz sprinta 1 so bili samo ročni. V sprintu 2 je bila ročno preizkuš
 | Vhod: Gost je prišel | Herman Dečman | Ura prihoda, status potrjena, gumbov ni več | Tako je. Prazen obrazec je pod uro pustil prazen prostor, popravljeno v predlogi. |
 | Vhod: preklicana rezervacija in neznana koda | Herman Dečman | Brez gumbov oziroma sporočilo, da kode ni | Tako je |
 | Vhod na telefonu (390 px) | Herman Dečman | Nič se ne prekriva | V redu |
+| Klik na mizo Šank 2 na strani dogodka | Andraž Krmelj | Obrazec z že izbrano mizo Šank 2 | Po prijavi se odpre obrazec, izbran je Šank 2 |
+| Privzeto število gostov v obrazcu | Andraž Krmelj | Polje predlaga 2 gosta | Polje je bilo prazno, privzeta vrednost se je izgubila pri popravku #17. Popravek v obrazcu (#21), ponovni preizkus v redu. |
+| Predogled vstopnice: 6 gostov pri mizi s 4 sedeži | Andraž Krmelj | Odvečni gostje rdeče, strežnik rezervacijo zavrne | Štiri zlate in dve rdeči luči, napaka »Za mizo Šank 2 je največ 4 gostov.« |
+| Nova rezervacija po prenovi | Andraž Krmelj | Vstopnica se pokaže v Mojih rezervacijah, koda se obrne | Tako je, obvestilo s kodo ostane, dokler ga ne zapreš |
+| Preklic po prenovi | Andraž Krmelj | Vstopnica odplava, status preklicana | Tako je |
+| Vhod po prenovi: Gost je prišel | Andraž Krmelj | Žig z uro prihoda na vstopnici | Žig »Prihod ob 19.24« |
+| Program po prenovi na telefonu (390 px) | Andraž Krmelj | Nič se ne prekriva | Ura nad naslovom, cena pod večerom, v redu |
 
 ## Ideje za naslednjo različico
 
 - plačilo vstopnice ali minimalne porabe že ob rezervaciji,
 - potrdilo po e-pošti s QR kodo za vhod,
-- tloris kluba, na katerem gost mizo izbere s klikom,
+- pravi tloris kluba, kjer so mize narisane tako, kot stojijo v prostoru,
 - pregled zasedenosti miz po večerih za vodstvo kluba.
