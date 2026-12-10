@@ -3,6 +3,7 @@ import secrets
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.urls import reverse
 from django.utils import timezone
 
 
@@ -72,6 +73,9 @@ class Dogodek(models.Model):
 
     def __str__(self):
         return f'{self.naslov} ({timezone.localtime(self.zacetek):%d. %m. %Y})'
+
+    def get_absolute_url(self):
+        return reverse('klub:dogodek', args=[self.pk])
 
     @property
     def je_mimo(self):
