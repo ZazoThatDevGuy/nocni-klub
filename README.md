@@ -74,7 +74,7 @@ Gost mize prek strani še ne more rezervirati. To pride v sprintu 2 (#5 in #6).
 
 ## Potek dela
 
-Naloge so v zavihku Issues, tabla Kanban pa v zavihku Projects. Stolpci na tabli so Backlog, Za narediti, V delu, V pregledu in Končano. Vsak sprint ima svoj milestone (Sprint 1 in Sprint 2).
+Naloge so v zavihku Issues, tabla Kanban pa je na <https://github.com/users/ZazoThatDevGuy/projects/1>. Stolpci na tabli so Backlog, Za narediti, V delu, V pregledu in Končano. Vsak sprint ima svoj milestone (Sprint 1 in Sprint 2).
 
 Za vsako nalogo se odpre svoja veja `feature/...`. V `main` gre koda samo prek pull requesta, ki ga pregleda in združi drugi član ekipe, ne tisti, ki je kodo napisal.
 
