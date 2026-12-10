@@ -4,7 +4,14 @@ from .models import Miza, Rezervacija
 
 
 class RezervacijaForm(forms.ModelForm):
-    """Z3 (#5) in Z4 (#6): obrazec za novo rezervacijo in za urejanje obstoječe."""
+    """Z3 (#5) in Z4 (#6): obrazec za novo rezervacijo in za urejanje obstoječe.
+
+    Število gostov glede na sedeže in prosto mizo preveri Rezervacija.clean(),
+    da pravili veljata tudi v administraciji.
+    """
+
+    # Model ima spodaj mejo 0 (PositiveSmallIntegerField), gost pa mora biti vsaj eden (#17).
+    stevilo_gostov = forms.IntegerField(label='Število gostov', min_value=1)
 
     class Meta:
         model = Rezervacija
@@ -22,8 +29,8 @@ class RezervacijaForm(forms.ModelForm):
             self.fields['miza'].queryset = Miza.objects.filter(pk=self.instance.miza_id)
             self.fields['miza'].disabled = True
         else:
+            self.instance.dogodek = self.dogodek
             # V izbiri so samo mize, ki za ta dogodek še nimajo aktivne rezervacije.
-            # Zato obrazec zasedene mize ne sprejme niti, če jo kdo pošlje mimo seznama.
             self.fields['miza'].queryset = self.dogodek.proste_mize()
         self.fields['miza'].empty_label = 'Izberi mizo'
         self.fields['miza'].error_messages['invalid_choice'] = (
@@ -32,16 +39,6 @@ class RezervacijaForm(forms.ModelForm):
 
     def clean(self):
         podatki = super().clean()
-        miza = podatki.get('miza')
-        stevilo_gostov = podatki.get('stevilo_gostov')
-
         if self.dogodek.je_mimo:
             raise forms.ValidationError('Ta dogodek se je že začel, zato rezervacija ni več mogoča.')
-
-        if miza and stevilo_gostov and stevilo_gostov > miza.stevilo_sedezev:
-            self.add_error(
-                'stevilo_gostov',
-                f'Za mizo {miza.oznaka} je največ {miza.stevilo_sedezev} gostov.',
-            )
-
         return podatki
